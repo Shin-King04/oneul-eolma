@@ -1,0 +1,504 @@
+/*
+ * 오늘얼마 — 페이스 트래커 페이지 (tracker.js)
+ *   - 설정 마법사 3단계 (F1)
+ *   - 지출 기록·수정·삭제 (F3, F4)
+ *   - 주기별 지출 목록과 카테고리 필터 (F5)
+ *   - 예산·설정 변경, 예시 데이터, 전체 초기화 (F1, F8)
+ */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+
+  // 화면 상태
+  let wizardStep = 1;
+  let wizardFixed = null; // 마법사의 고정지출 편집기
+  let settingsFixed = null; // 설정 패널의 고정지출 편집기
+  let editingId = null; // 수정 중인 지출 id (없으면 새 기록)
+  let filter = 'all'; // 카테고리 필터
+  let viewCycle = null; // 목록에서 보고 있는 주기
+
+  // =================================================================
+  // 고정지출 편집기: 마법사와 설정 패널에서 같이 쓰는 작은 부품
+  // =================================================================
+  function createFixedEditor(container, initialList) {
+    let list = initialList.map((f) => ({ ...f }));
+
+    container.innerHTML = `
+      <ul class="fixed-list"></ul>
+      <div class="fixed-add">
+        <input type="text" maxlength="15" placeholder="예: 통신비" aria-label="고정지출 이름">
+        <div class="money-input"><input type="number" inputmode="numeric" min="1" step="1" placeholder="금액" aria-label="고정지출 금액"></div>
+        <button type="button" class="btn btn-light btn-small">추가</button>
+      </div>
+      <p class="error"></p>`;
+
+    const ul = container.querySelector('.fixed-list');
+    const [nameInput, amountInput] = container.querySelectorAll('input');
+    const addButton = container.querySelector('button');
+    const errorEl = container.querySelector('.error');
+
+    function draw() {
+      ul.innerHTML = list.length
+        ? list
+            .map(
+              (f) => `<li>
+                <span>${App.escapeHtml(f.name)}</span>
+                <span>${App.won(f.amount)}
+                  <button type="button" class="icon-btn" data-id="${f.id}" aria-label="${App.escapeHtml(f.name)} 삭제">✕</button>
+                </span>
+              </li>`
+            )
+            .join('')
+        : '<li class="hint">아직 등록한 고정지출이 없어요.</li>';
+    }
+
+    // 입력칸에 적힌 고정지출을 목록에 넣는다. 성공(또는 적힌 게 없음)이면 true
+    function addPending() {
+      const name = nameInput.value.trim();
+      const amount = App.readNumber(amountInput);
+      if (name === '' && amount === '') {
+        errorEl.textContent = '';
+        return true;
+      }
+      const error = name === '' ? '고정지출 이름을 적어 주세요.' : Budget.checkMoney(amount, { label: '고정지출 금액' });
+      errorEl.textContent = error || '';
+      if (error) return false;
+      list.push({ id: Store.newId(), name, amount });
+      nameInput.value = '';
+      amountInput.value = '';
+      draw();
+      return true;
+    }
+
+    addButton.addEventListener('click', () => {
+      if (addPending()) nameInput.focus();
+    });
+    // 입력칸에서 Enter를 누르면 바깥 폼이 제출되지 않고 "추가"가 되게 한다
+    [nameInput, amountInput].forEach((input) =>
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addButton.click();
+        }
+      })
+    );
+    ul.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-id]');
+      if (!button) return;
+      list = list.filter((f) => f.id !== button.dataset.id);
+      draw();
+    });
+
+    draw();
+    return {
+      getList: () => list.map((f) => ({ ...f })),
+      addPending, // 저장 전에 "추가"를 깜빡하고 적어만 둔 항목을 넣기 위해 사용
+    };
+  }
+
+  // 설정 저장: 기본 설정과 이번 주기 보관본을 함께 바꾼다
+  function applySettings(settings) {
+    Store.saveSettings(settings);
+    const cycle = Budget.getCycle(Budget.todayStr(), settings.startDay);
+    Store.updateSnapshot(cycle.start, settings);
+  }
+
+  // =================================================================
+  // 설정 마법사 (F1)
+  // =================================================================
+  function showSetup() {
+    $('setup').hidden = false;
+    $('main').hidden = true;
+
+    // 이미 내 설정이 있으면 그 값을 채워 두고, 예시 데이터라면 빈 칸으로 시작
+    const saved = Store.isSample() ? null : Store.getSettings();
+    $('w-start-day').value = saved ? saved.startDay : '';
+    $('w-budget').value = saved ? saved.baseBudget : '';
+    $('w-savings').value = saved && saved.savingsGoal ? saved.savingsGoal : '';
+    wizardFixed = createFixedEditor($('w-fixed'), saved ? saved.fixedExpenses : []);
+    $('w-sample-note').hidden = !Store.isSample();
+    App.showErrors('w-', ['start-day', 'budget', 'savings'], {});
+    goStep(1);
+  }
+
+  function goStep(n) {
+    wizardStep = n;
+    document.querySelectorAll('.wizard-step').forEach((el) => {
+      el.hidden = Number(el.dataset.step) !== n;
+    });
+    document.querySelectorAll('.wizard-steps span').forEach((bar, i) => bar.classList.toggle('done', i < n));
+
+    // 1단계의 "이전"은 이미 설정이 있을 때만 "취소"로 보여준다
+    const canCancel = n === 1 && Store.getSettings() && !Store.isSample();
+    $('w-prev').textContent = n === 1 ? '취소' : '이전';
+    $('w-prev').style.visibility = n > 1 || canCancel ? 'visible' : 'hidden';
+    $('w-skip').hidden = n !== 3;
+    $('w-next').textContent = n === 3 ? '완료' : '다음';
+
+    const firstInput = document.querySelector(`.wizard-step[data-step="${n}"] input`);
+    if (firstInput) firstInput.focus();
+  }
+
+  function onWizardSubmit(event) {
+    event.preventDefault();
+
+    if (wizardStep === 1) {
+      const error = Budget.validateStartDay(App.readNumber($('w-start-day')));
+      App.showErrors('w-', ['start-day'], { 'start-day': error });
+      if (!error) goStep(2);
+      return;
+    }
+
+    if (wizardStep === 2) {
+      const error = Budget.checkMoney(App.readNumber($('w-budget')), { label: '기본 예산' });
+      App.showErrors('w-', ['budget'], { budget: error });
+      if (!error) goStep(3);
+      return;
+    }
+
+    // 3단계: 저축 목표는 비워 두면 0원
+    const savingsRaw = App.readNumber($('w-savings'));
+    const savings = savingsRaw === '' ? 0 : savingsRaw;
+    const error = Budget.checkMoney(savings, { min: 0, label: '저축 목표' });
+    App.showErrors('w-', ['savings'], { savings: error });
+    if (error || !wizardFixed.addPending()) return;
+    finishWizard(wizardFixed.getList(), savings);
+  }
+
+  function finishWizard(fixedExpenses, savingsGoal) {
+    if (Store.isSample()) Store.clearAll(); // 예시 데이터는 지우고 내 데이터로 새로 시작
+
+    const old = Store.getSettings() || Store.DEFAULT_SETTINGS;
+    applySettings({
+      ...Store.DEFAULT_SETTINGS,
+      ...old,
+      startDay: Number($('w-start-day').value),
+      baseBudget: Number($('w-budget').value),
+      fixedExpenses,
+      savingsGoal,
+    });
+
+    $('sample-banner').hidden = true;
+    history.replaceState(null, '', 'tracker.html'); // 주소의 #setup 지우기
+    showMain();
+    App.toast('설정 완료! 오늘 써도 되는 돈을 확인해 보세요');
+  }
+
+  function onWizardPrev() {
+    if (wizardStep > 1) {
+      goStep(wizardStep - 1);
+      return;
+    }
+    history.replaceState(null, '', 'tracker.html');
+    showMain();
+  }
+
+  // =================================================================
+  // 트래커 본문
+  // =================================================================
+  function showMain() {
+    $('setup').hidden = true;
+    $('main').hidden = false;
+    viewCycle = null;
+    fillSettingsForm();
+    resetExpenseForm();
+    renderAll();
+  }
+
+  function renderAll() {
+    const state = App.getAppState();
+    App.renderTodayCard($('today-card'), state);
+    renderCalc(state);
+    if (!viewCycle) viewCycle = state.v.cycle;
+    renderList(state);
+  }
+
+  // 이번 주기 계산 내역: 오늘 권장액이 어떻게 나왔는지 그대로 보여준다
+  function renderCalc(state) {
+    const v = state.v;
+    const row = (label, amount, sign) =>
+      `<tr><td>${label}</td><td class="${sign === '−' ? 'minus' : ''}">${sign || ''} ${App.won(amount)}</td></tr>`;
+
+    $('calc-body').innerHTML = `
+      <table class="calc-table">
+        ${row('기본 예산', v.baseBudget)}
+        ${v.extraIncome ? row('추가 수입', v.extraIncome, '+') : ''}
+        ${row('고정지출', v.fixedTotal, '−')}
+        ${row('저축 목표', v.savingsGoal, '−')}
+        ${v.plannedTotal ? row('계획 지출', v.plannedTotal, '−') : ''}
+        <tr class="total"><td>쓸 수 있는 돈</td><td>${App.won(v.available)}</td></tr>
+        ${row('어제까지 쓴 돈', v.spentBefore, '−')}
+        <tr class="total"><td>오늘 아침 남은 돈</td><td>${App.won(Math.max(0, v.remainingBefore))}</td></tr>
+        <tr><td>남은 날 (오늘 포함)</td><td>${v.remainingDays}일</td></tr>
+        <tr class="total"><td>오늘 써도 되는 돈</td><td>${App.won(v.dailyAllowance)}</td></tr>
+      </table>
+      <p class="hint" style="margin-top:8px">오늘 써도 되는 돈 = 오늘 아침 남은 돈 ÷ 남은 날 (10원 단위 내림)</p>`;
+  }
+
+  function renderList(state) {
+    const today = Budget.todayStr();
+    const current = state.v.cycle;
+    const isCurrent = viewCycle.start === current.start;
+
+    $('cycle-label').textContent =
+      `${App.formatShort(viewCycle.start)} ~ ${App.formatShort(viewCycle.end)}` + (isCurrent ? ' (이번)' : '');
+    $('cycle-next').disabled = viewCycle.start >= current.start;
+    $('cycle-prev').disabled = viewCycle.start <= Budget.addDays(today, -365);
+
+    // 필터 버튼
+    const chips = [{ id: 'all', emoji: '', name: '전체' }, ...Budget.CATEGORIES];
+    $('filters').innerHTML = chips
+      .map(
+        (c) =>
+          `<button type="button" class="filter-chip ${filter === c.id ? 'active' : ''}" data-filter="${c.id}" aria-pressed="${filter === c.id}">${c.emoji} ${c.name}</button>`
+      )
+      .join('');
+
+    const inCycle = Store.getExpenses().filter((e) => Budget.isInCycle(e.date, viewCycle));
+    const shown = filter === 'all' ? inCycle : inCycle.filter((e) => e.category === filter);
+    const shownTotal = Budget.sumAmount(shown);
+
+    if (filter === 'all') {
+      $('filter-total').innerHTML = `이 주기 지출 합계 <strong>${App.won(shownTotal)}</strong> (${shown.length}건)`;
+    } else {
+      const c = Budget.findCategory(filter);
+      const all = Budget.sumAmount(inCycle);
+      const percent = all > 0 ? Math.round((shownTotal / all) * 100) : 0;
+      $('filter-total').innerHTML = `${c.emoji} ${c.name} 합계 <strong>${App.won(shownTotal)}</strong> (${shown.length}건) · 전체의 ${percent}%`;
+    }
+
+    if (!shown.length) {
+      $('expense-list').innerHTML = `<p class="empty-state">${
+        filter === 'all' ? '이 주기에는 아직 기록이 없어요.' : '이 카테고리 기록이 없어요.'
+      }</p>`;
+      return;
+    }
+
+    // 날짜별로 묶기 (최신 날짜 먼저, 같은 날은 나중에 기록한 것 먼저)
+    const sorted = shown.slice().sort((a, b) => (a.date === b.date ? (b.createdAt || 0) - (a.createdAt || 0) : a.date < b.date ? 1 : -1));
+    const groups = [];
+    sorted.forEach((e) => {
+      const last = groups[groups.length - 1];
+      if (last && last.date === e.date) last.items.push(e);
+      else groups.push({ date: e.date, items: [e] });
+    });
+
+    $('expense-list').innerHTML = groups
+      .map(
+        (g) => `
+        <div class="day-group">
+          <div class="day-head"><span>${App.formatDateKo(g.date)}${g.date === today ? ' · 오늘' : ''}</span><span>${App.won(Budget.sumAmount(g.items))}</span></div>
+          ${g.items.map((e) => App.expenseItemHtml(e, true)).join('')}
+        </div>`
+      )
+      .join('');
+  }
+
+  // ---------- 지출 입력 폼 ----------
+  function resetExpenseForm() {
+    const today = Budget.todayStr();
+    editingId = null;
+    $('e-amount').value = '';
+    $('e-memo').value = '';
+    $('e-date').value = today;
+    $('e-date').max = today;
+    $('e-date').min = Budget.addDays(today, -365);
+    $('form-title').textContent = '지출 기록하기';
+    $('e-submit').textContent = '기록하기';
+    $('e-cancel').hidden = true;
+    App.showErrors('e-', ['amount', 'category', 'memo', 'date'], {});
+  }
+
+  function onExpenseSubmit(event) {
+    event.preventDefault();
+    const today = Budget.todayStr();
+    const data = {
+      amount: App.readNumber($('e-amount')),
+      category: $('e-category').value,
+      memo: $('e-memo').value.trim(),
+      date: $('e-date').value,
+    };
+
+    const result = Budget.validateExpense(data, today);
+    App.showErrors('e-', ['amount', 'category', 'memo', 'date'], result.errors);
+    if (!result.ok) return;
+
+    const list = Store.getExpenses();
+    const index = editingId ? list.findIndex((e) => e.id === editingId) : -1;
+    let message;
+    if (index >= 0) {
+      list[index] = { ...list[index], ...data };
+      message = '수정했어요';
+    } else {
+      list.push({ id: Store.newId(), ...data, planned: false, createdAt: Date.now() });
+      message = '기록했어요';
+    }
+    Store.saveExpenses(list);
+
+    // 지난 주기 날짜로 기록했다면 목록을 그 주기로 옮겨서 바로 보이게 한다
+    if (!Budget.isInCycle(data.date, viewCycle)) {
+      viewCycle = Budget.getCycle(data.date, Store.getSettings().startDay);
+      message += ` (${App.formatShort(viewCycle.start)} ~ ${App.formatShort(viewCycle.end)} 주기)`;
+    }
+
+    resetExpenseForm();
+    renderAll();
+    App.toast(message);
+  }
+
+  function startEdit(id) {
+    const expense = Store.getExpenses().find((e) => e.id === id);
+    if (!expense) return;
+    editingId = id;
+    $('e-amount').value = expense.amount;
+    $('e-category').value = expense.category;
+    $('e-memo').value = expense.memo || '';
+    $('e-date').value = expense.date;
+    $('form-title').textContent = '지출 수정하기';
+    $('e-submit').textContent = '수정 완료';
+    $('e-cancel').hidden = false;
+    $('expense-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('e-amount').focus({ preventScroll: true });
+  }
+
+  function deleteExpense(id) {
+    const list = Store.getExpenses();
+    const expense = list.find((e) => e.id === id);
+    if (!expense) return;
+    const c = Budget.findCategory(expense.category);
+    const ok = confirm(
+      `이 지출을 삭제할까요?\n\n${App.formatDateKo(expense.date)} · ${expense.memo || c.name} · ${App.won(expense.amount)}`
+    );
+    if (!ok) return;
+    Store.saveExpenses(list.filter((e) => e.id !== id));
+    if (editingId === id) resetExpenseForm();
+    renderAll();
+    App.toast('삭제했어요');
+  }
+
+  // ---------- 설정 패널 ----------
+  function fillSettingsForm() {
+    const s = Store.getSettings();
+    $('s-start-day').value = s.startDay;
+    $('s-budget').value = s.baseBudget;
+    $('s-savings').value = s.savingsGoal;
+    settingsFixed = createFixedEditor($('s-fixed'), s.fixedExpenses);
+    $('s-tone').innerHTML = Messages.TONES.map(
+      (t) => `<option value="${t.id}" ${t.id === s.tone ? 'selected' : ''}>${t.name}</option>`
+    ).join('');
+    $('s-unit-name').value = s.unitName;
+    $('s-unit-price').value = s.unitPrice;
+    $('s-wage').value = s.hourlyWage;
+    App.showErrors('s-', ['start-day', 'budget', 'savings', 'unit', 'wage'], {});
+  }
+
+  function onSettingsSubmit(event) {
+    event.preventDefault();
+    const startDay = App.readNumber($('s-start-day'));
+    const budget = App.readNumber($('s-budget'));
+    const savingsRaw = App.readNumber($('s-savings'));
+    const savings = savingsRaw === '' ? 0 : savingsRaw;
+    const unitName = $('s-unit-name').value.trim();
+    const unitPrice = App.readNumber($('s-unit-price'));
+    const wage = App.readNumber($('s-wage'));
+
+    const errors = {
+      'start-day': Budget.validateStartDay(startDay),
+      budget: Budget.checkMoney(budget, { label: '기본 예산' }),
+      savings: Budget.checkMoney(savings, { min: 0, label: '저축 목표' }),
+      // 가격이 0원이면 "몇 개" 계산에서 0으로 나누게 되므로 100원 이상만 받는다
+      unit:
+        unitName === ''
+          ? '환산 품목 이름을 적어 주세요.'
+          : Budget.checkMoney(unitPrice, { min: 100, label: '환산 품목 가격' }) &&
+            '가격은 100원 이상이어야 해요. 무료라면 다른 품목을 기준으로 골라 보세요. (예: 치킨 한 마리)',
+      wage: Budget.checkMoney(wage, { min: 100, label: '알바 시급' }),
+    };
+    App.showErrors('s-', ['start-day', 'budget', 'savings', 'wage'], errors);
+    $('s-unit-error').textContent = errors.unit || '';
+    const hasError = Object.values(errors).some(Boolean);
+    if (hasError || !settingsFixed.addPending()) return;
+
+    const old = Store.getSettings();
+    applySettings({
+      ...old,
+      startDay,
+      baseBudget: budget,
+      savingsGoal: savings,
+      fixedExpenses: settingsFixed.getList(),
+      tone: $('s-tone').value,
+      unitName,
+      unitPrice,
+      hourlyWage: wage,
+    });
+
+    viewCycle = null; // 시작일이 바뀌었을 수 있으니 이번 주기로 다시 맞춘다
+    renderAll();
+    App.toast(old.startDay !== startDay ? `돈 받는 날을 매달 ${startDay}일로 바꿨어요` : '설정을 저장했어요');
+  }
+
+  function onSampleClick() {
+    const hasMyData = Store.getSettings() && !Store.isSample();
+    if (hasMyData && !confirm('예시 데이터를 불러오면 지금까지의 설정과 기록이 모두 지워져요. 계속할까요?')) return;
+    Sample.loadSampleData();
+    location.href = 'tracker.html';
+  }
+
+  function onResetClick() {
+    if (!confirm('모든 설정과 기록을 지울까요?\n지운 데이터는 되돌릴 수 없어요.')) return;
+    Store.clearAll();
+    location.href = 'index.html';
+  }
+
+  // =================================================================
+  // 시작
+  // =================================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // 카테고리 선택 목록
+    $('e-category').innerHTML = Budget.CATEGORIES.map((c) => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+
+    // 이벤트 연결 (한 번만)
+    $('wizard').addEventListener('submit', onWizardSubmit);
+    $('w-prev').addEventListener('click', onWizardPrev);
+    $('w-skip').addEventListener('click', () => finishWizard([], 0));
+
+    $('expense-form').addEventListener('submit', onExpenseSubmit);
+    $('e-cancel').addEventListener('click', resetExpenseForm);
+
+    $('expense-list').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      if (button.dataset.action === 'edit') startEdit(button.dataset.id);
+      if (button.dataset.action === 'delete') deleteExpense(button.dataset.id);
+    });
+
+    $('filters').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-filter]');
+      if (!button) return;
+      filter = button.dataset.filter;
+      renderList(App.getAppState());
+    });
+
+    $('cycle-prev').addEventListener('click', () => {
+      viewCycle = Budget.prevCycle(viewCycle, Store.getSettings().startDay);
+      renderList(App.getAppState());
+    });
+    $('cycle-next').addEventListener('click', () => {
+      viewCycle = Budget.nextCycle(viewCycle, Store.getSettings().startDay);
+      renderList(App.getAppState());
+    });
+
+    $('settings-form').addEventListener('submit', onSettingsSubmit);
+    $('btn-sample').addEventListener('click', onSampleClick);
+    $('btn-reset').addEventListener('click', onResetClick);
+
+    // 같은 페이지에서 #setup 링크를 눌렀을 때 (예시 데이터 안내 띠)
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#setup') showSetup();
+    });
+
+    if (!Store.getSettings() || location.hash === '#setup') showSetup();
+    else showMain();
+  });
+})();

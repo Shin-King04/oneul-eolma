@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="돈 받는 날을 기준으로 오늘 써도 되는 돈을 알려주는 대학생 용돈 코치">
+  <title>오늘얼마 — 오늘, 얼마까지 써도 될까?</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">💰 오늘<span>얼마</span></a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="index.html" data-page="home"><span class="nav-icon" aria-hidden="true">🏠</span><span>홈</span></a>
+        <a href="tracker.html" data-page="tracker"><span class="nav-icon" aria-hidden="true">📒</span><span>트래커</span></a>
+        <a href="report.html" data-page="report"><span class="nav-icon" aria-hidden="true">📊</span><span>리포트</span></a>
+        <a href="test.html" data-page="test"><span class="nav-icon" aria-hidden="true">🧪</span><span>테스트</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="sample-banner" class="sample-banner" hidden></div>
+
+    <!-- 처음 방문: 서비스 소개 -->
+    <section id="welcome" hidden>
+      <div class="card hero">
+        <div class="hero-emoji" aria-hidden="true">💰</div>
+        <p class="eyebrow">대학생 용돈 코치</p>
+        <h1>오늘, 얼마까지 써도 될까?</h1>
+        <p class="lead">돈 받는 날을 기준으로 <strong>오늘 써도 되는 돈</strong>을 매일 알려 드려요.<br>월말에 통장 보고 후회하는 일, 이제 그만!</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="tracker.html#setup">3단계로 시작하기</a>
+          <button type="button" class="btn btn-ghost" id="btn-sample">예시 데이터로 둘러보기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>이런 적 있지 않나요?</h2>
+        <ul class="pain-list">
+          <li>💸 돈 받은 첫 주에 배달, 약속, 여행 예약으로 펑펑</li>
+          <li>😱 다음 지급일 1주 전, 통장을 보니 10만 원</li>
+          <li>📝 가계부는 기록만 하다가 3일 만에 포기</li>
+        </ul>
+      </div>
+
+      <h2 class="section-title">오늘얼마는 이렇게 도와줘요</h2>
+      <div class="feature-grid">
+        <article class="card feature">
+          <span class="feature-emoji" aria-hidden="true">📅</span>
+          <h3>내 돈 받는 날 기준</h3>
+          <p class="hint">21일, 10일… 생활지원비나 월급 받는 날에 맞춰 한 주기를 계산해요.</p>
+        </article>
+        <article class="card feature">
+          <span class="feature-emoji" aria-hidden="true">🎯</span>
+          <h3>오늘 써도 되는 돈</h3>
+          <p class="hint">고정지출과 저축할 돈을 먼저 빼고, 남은 돈을 남은 날짜로 나눠 알려 드려요.</p>
+        </article>
+        <article class="card feature">
+          <span class="feature-emoji" aria-hidden="true">⚡</span>
+          <h3>10초 기록</h3>
+          <p class="hint">금액과 카테고리만 누르면 끝. 기록하자마자 오늘 남은 돈이 바뀌어요.</p>
+        </article>
+        <article class="card feature">
+          <span class="feature-emoji" aria-hidden="true">🔍</span>
+          <h3>주기 끝 회고</h3>
+          <p class="hint">"꼭 필요한 지출이었나요?" 돌아보고, 다음 주기를 더 알차게 계획해요.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 다시 방문: 오늘 대시보드 -->
+    <section id="dashboard" hidden>
+      <div class="two-col">
+        <div>
+          <div id="today-card" class="card today-card" aria-live="polite"></div>
+          <div id="cycle-card" class="card"></div>
+        </div>
+        <div>
+          <form id="quick-form" class="card" novalidate>
+            <h2>⚡ 빠른 기록</h2>
+            <div class="field">
+              <label for="quick-amount">금액</label>
+              <div class="money-input">
+                <input type="number" id="quick-amount" inputmode="numeric" min="1" step="1" placeholder="예: 8500">
+              </div>
+              <p class="error" id="quick-amount-error"></p>
+            </div>
+            <div class="field">
+              <span class="field-label">카테고리</span>
+              <div class="chips" id="quick-categories" role="radiogroup" aria-label="카테고리"></div>
+              <p class="error" id="quick-category-error"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">기록하기</button>
+            <p class="hint" style="margin-top:8px">메모나 날짜까지 적으려면 <a href="tracker.html">트래커</a>에서 기록하세요.</p>
+          </form>
+
+          <div class="card">
+            <h2>오늘 기록</h2>
+            <div id="today-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="privacy-note">🔒 모든 데이터는 이 브라우저에만 저장돼요. 서버로 보내지 않아요.</p>
+  </main>
+
+  <script src="js/budget.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/messages.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/sample.js" defer></script>
+  <script src="js/home.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+/*
+ * 오늘얼마 — 스타일 (style.css)
+ * 모바일 우선: 기본 스타일은 375px 휴대폰 기준, 768px 이상에서 PC 레이아웃으로 바꾼다.
+ * 색상과 간격은 CSS 변수로 한곳에서 관리한다. (PRD 8장 디자인 요구사항)
+ */
+
+:root {
+  /* 메인 색(코랄): 버튼, 강조, 현재 메뉴에만 사용 */
+  --coral: #ff7a59;
+  --coral-dark: #e85d3c;
+  --coral-soft: #ffe8e0;
+
+  /* 상태 색: 상태 표시에만 사용 (코랄과 역할 분리) */
+  --ok: #16a34a;
+  --ok-soft: #e7f7ec;
+  --caution: #eab308;
+  --caution-text: #8a6500;
+  --caution-soft: #fdf6d8;
+  --over: #dc2626;
+  --over-soft: #fde8e8;
+
+  --bg: #fff8f5;
+  --card: #ffffff;
+  --text: #2b2b2b;
+  --muted: #6b6b6b;
+  --line: #f0e4df;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 4px 16px rgba(255, 122, 89, 0.1);
+  --nav-height: 64px;
+  --font: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  word-break: keep-all; /* 한국어 단어 중간에서 줄바꿈하지 않기 */
+  padding-bottom: calc(var(--nav-height) + 24px); /* 모바일 하단 메뉴에 내용이 가리지 않게 */
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.2rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0 0 0.6em;
+}
+
+a {
+  color: var(--coral-dark);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------- 헤더와 내비게이션 ---------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /* 주의: 여기에 backdrop-filter를 쓰면 안의 .nav(position: fixed)가 화면이 아니라
+     헤더를 기준으로 배치되어, 모바일 하단 탭 바가 위로 올라가는 문제가 생긴다 */
+  background: rgba(255, 248, 245, 0.97);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.logo span {
+  color: var(--coral);
+}
+
+/* 모바일: 화면 아래 고정 탭 바 (엄지로 누르기 쉬운 위치) */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav-height);
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  z-index: 20;
+}
+
+.nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-icon {
+  font-size: 1.25rem;
+}
+
+.nav a.active {
+  color: var(--coral-dark);
+  font-weight: 700;
+}
+
+.nav a:focus-visible,
+.btn:focus-visible,
+.chip input:focus-visible + span {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* ---------------- 공통 레이아웃 ---------------- */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.privacy-note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+.sample-banner {
+  background: var(--coral-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.sample-banner a {
+  font-weight: 700;
+}
+
+/* ---------------- 버튼 ---------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.1s, background 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--coral);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--coral-dark);
+}
+
+.btn-ghost {
+  background: #fff;
+  color: var(--coral-dark);
+  border: 2px solid var(--coral);
+}
+
+.btn-light {
+  background: #f4efed;
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--over-soft);
+  color: var(--over);
+}
+
+.btn-small {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.icon-btn:hover {
+  background: #f4efed;
+}
+
+/* ---------------- 폼 ---------------- */
+.field {
+  margin-bottom: 14px;
+}
+
+.field > label,
+.field-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.optional {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+input[type='number'],
+input[type='text'],
+input[type='date'],
+select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px var(--coral-soft);
+}
+
+input.has-error,
+select.has-error {
+  border-color: var(--over);
+}
+
+.error {
+  color: var(--over);
+  font-size: 0.85rem;
+  margin: 4px 0 0;
+  min-height: 0;
+}
+
+.error:empty {
+  display: none;
+}
+
+.money-input {
+  position: relative;
+}
+
+.money-input::after {
+  content: '원';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.money-input input {
+  padding-right: 36px;
+}
+
+.inline-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-input input {
+  width: 96px;
+}
+
+/* 카테고리 선택 버튼 (라디오 버튼을 칩 모양으로) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip span,
+.filter-chip {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #f4efed;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  user-select: none;
+}
+
+.chip input:checked + span,
+.filter-chip.active {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+  color: var(--coral-dark);
+  font-weight: 700;
+}
+
+.filter-chip {
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+/* ---------------- 홈: 소개 ---------------- */
+.hero {
+  text-align: center;
+  padding: 32px 20px;
+  background: linear-gradient(160deg, #fff 0%, var(--coral-soft) 100%);
+}
+
+.hero .btn-row {
+  justify-content: center;
+}
+
+.hero-emoji {
+  font-size: 3rem;
+  margin-bottom: 8px;
+}
+
+.eyebrow {
+  color: var(--coral-dark);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.lead {
+  font-size: 1.05rem;
+  margin-bottom: 20px;
+}
+
+.pain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.pain-list li {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.feature-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.feature {
+  margin-bottom: 0;
+}
+
+.feature-emoji {
+  font-size: 1.8rem;
+}
+
+.section-title {
+  margin: 24px 4px 12px;
+}
+
+/* ---------------- 오늘 써도 되는 돈 카드 ---------------- */
+.today-card {
+  border-top: 6px solid var(--ok);
+}
+
+.today-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-label {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--ok-soft);
+  color: var(--ok);
+  white-space: nowrap;
+}
+
+.today-amount {
+  font-size: 2.6rem;
+  font-weight: 800;
+  margin: 8px 0 12px;
+  letter-spacing: -0.02em;
+}
+
+.today-sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.today-sub div {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.today-sub strong {
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.coach {
+  background: var(--coral-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.status-caution {
+  border-top-color: var(--caution);
+}
+.status-caution .status-badge {
+  background: var(--caution-soft);
+  color: var(--caution-text);
+}
+
+.status-over,
+.status-empty {
+  border-top-color: var(--over);
+}
+.status-over .status-badge,
+.status-empty .status-badge {
+  background: var(--over-soft);
+  color: var(--over);
+}
+.status-over .left,
+.status-empty .left {
+  color: var(--over);
+}
+
+.status-invalid {
+  border-top-color: var(--muted);
+}
+.status-invalid .status-badge {
+  background: #eee;
+  color: var(--muted);
+}
+
+/* ---------------- 주기 진행 카드 ---------------- */
+.cycle-period {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.cycle-dday {
+  font-size: 1.05rem;
+}
+
+.cycle-dday strong {
+  color: var(--coral-dark);
+  font-size: 1.3rem;
+}
+
+.meter {
+  margin-bottom: 10px;
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.meter-bar {
+  height: 10px;
+  background: #f4efed;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-bar span {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+  border-radius: 999px;
+}
+
+.meter-bar.is-fast span {
+  background: var(--over);
+}
+
+/* ---------------- 지출 목록 ---------------- */
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cycle-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.cycle-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.filter-total {
+  font-size: 0.95rem;
+  margin: 12px 0;
+}
+
+.day-group {
+  margin-bottom: 14px;
+}
+
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid #f7f0ed;
+}
+
+.expense-emoji {
+  font-size: 1.4rem;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.expense-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.expense-memo {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-cat {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.expense-amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.expense-actions {
+  display: flex;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 8px;
+}
+
+.tag-planned {
+  font-size: 0.7rem;
+  background: var(--coral-soft);
+  color: var(--coral-dark);
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-left: 4px;
+}
+
+/* ---------------- 설정 마법사 ---------------- */
+.wizard-steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.wizard-steps span {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #f4efed;
+}
+
+.wizard-steps span.done {
+  background: var(--coral);
+}
+
+.wizard-step-label {
+  color: var(--coral-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* 고정지출 편집 목록 */
+.fixed-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+
+.fixed-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+
+.fixed-add {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+/* ---------------- 설정 패널 ---------------- */
+details.settings summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+  list-style: none;
+}
+
+details.settings summary::-webkit-details-marker {
+  display: none;
+}
+
+details.settings summary::after {
+  content: '▾';
+  float: right;
+  color: var(--muted);
+}
+
+details.settings[open] summary::after {
+  content: '▴';
+}
+
+.settings-body {
+  margin-top: 16px;
+}
+
+.settings-group {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.calc-table td {
+  padding: 6px 2px;
+}
+
+.calc-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+}
+
+.calc-table tr.total td {
+  border-top: 2px solid var(--line);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.calc-table .minus {
+  color: var(--over);
+}
+
+/* ---------------- 준비 중 페이지 ---------------- */
+.coming {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.coming-emoji {
+  font-size: 3rem;
+}
+
+.coming ul {
+  text-align: left;
+  display: inline-block;
+  margin: 12px auto 20px;
+}
+
+/* ---------------- 토스트 ---------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + 16px);
+  transform: translateX(-50%) translateY(20px);
+  background: #2b2b2b;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------------- PC (768px 이상) ---------------- */
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 32px;
+  }
+
+  /* 하단 탭 바 → 상단 메뉴 */
+  .nav {
+    position: static;
+    height: auto;
+    background: transparent;
+    border: none;
+    gap: 4px;
+  }
+
+  .nav a {
+    flex-direction: row;
+    font-size: 0.95rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+
+  .nav-icon {
+    font-size: 1rem;
+  }
+
+  .nav a.active {
+    background: var(--coral-soft);
+  }
+
+  .container {
+    padding: 24px;
+  }
+
+  h1 {
+    font-size: 2.3rem;
+  }
+
+  .hero {
+    padding: 56px 40px;
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .toast {
+    bottom: 24px;
+  }
+}

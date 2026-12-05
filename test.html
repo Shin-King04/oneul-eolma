@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="오늘얼마 소비 유형 테스트">
+  <title>소비 유형 테스트 — 오늘얼마</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="test">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">💰 오늘<span>얼마</span></a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="index.html" data-page="home"><span class="nav-icon" aria-hidden="true">🏠</span><span>홈</span></a>
+        <a href="tracker.html" data-page="tracker"><span class="nav-icon" aria-hidden="true">📒</span><span>트래커</span></a>
+        <a href="report.html" data-page="report"><span class="nav-icon" aria-hidden="true">📊</span><span>리포트</span></a>
+        <a href="test.html" data-page="test"><span class="nav-icon" aria-hidden="true">🧪</span><span>테스트</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="sample-banner" class="sample-banner" hidden></div>
+
+    <!-- 프로토타입 단계: 다음 마일스톤(12/11~12/13)에 구현 예정 -->
+    <section class="card coming">
+      <div class="coming-emoji" aria-hidden="true">🧪</div>
+      <h1>나는 어떤 소비러?</h1>
+      <p class="hint">몇 가지 질문으로 내 소비 유형을 알아보는 테스트예요. 곧 열려요!</p>
+      <ul>
+        <li>6문항으로 알아보는 소비 유형</li>
+        <li>유형별 맞춤 절약 팁</li>
+        <li>살까? 계산기: 이 가격이면 ○○ 몇 개?</li>
+      </ul>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn btn-primary" href="index.html">홈으로 가기</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/budget.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/messages.js" defer></script>
+  <script src="js/common.js" defer></script>
+</body>
+</html>
