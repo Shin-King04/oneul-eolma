@@ -1,0 +1,11 @@
+# 과제 설명 자료 (수업 자료라서 저장소에서 제외)
+assignment-3.pdf
+
+# OS·편집기 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Vercel
+.vercel
