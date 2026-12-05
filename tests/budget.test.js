@@ -178,6 +178,55 @@ test('추가 수입은 쓸 수 있는 돈에 더해진다', () => {
 });
 
 // ---------------------------------------------------------------
+// 주기 중간에 처음 시작한 경우 (지금 남아 있는 돈)
+// ---------------------------------------------------------------
+const openingSnapshot = {
+  ...scenarioSnapshot,
+  openingBalance: 600000, // 12/5에 설정할 때 통장에 60만 원 남아 있음
+  openingDate: '2026-12-05',
+};
+
+test('주기 중간 시작: 기본 예산 − 남은 돈을 설정 전에 쓴 돈으로 본다', () => {
+  const v = Budget.calcToday({ startDay: 21, snapshot: openingSnapshot, plans: [], expenses: [], today: '2026-12-05' });
+  assert.equal(v.hasOpening, true);
+  assert.equal(v.spentBeforeSetup, 400000);
+  // 쓸 수 있는 돈 850,000 − 설정 전 400,000 = 450,000 ÷ 16일 = 28,125 → 28,120
+  assert.equal(v.remainingDays, 16);
+  assert.equal(v.dailyAllowance, 28120);
+  // 예산 사용률도 설정 전에 쓴 돈을 포함한다 (3%가 아니라 47%)
+  assert.equal(Math.round(v.spentRatio * 100), 47);
+});
+
+test('남은 돈을 받지 않으면 권장액이 너무 크게 나온다 (고치기 전 문제 재현)', () => {
+  const v = Budget.calcToday({ startDay: 21, snapshot: scenarioSnapshot, plans: [], expenses: [], today: '2026-12-05' });
+  assert.equal(v.dailyAllowance, 53120);
+});
+
+test('설정한 날 이전 기록은 남은 돈에 이미 반영되어 두 번 빼지 않는다', () => {
+  const expenses = [
+    { date: '2026-12-01', amount: 30000, category: 'food' }, // 설정 전 (깜빡하고 나중에 기록)
+    { date: '2026-12-05', amount: 10000, category: 'food' }, // 설정 당일
+  ];
+  const v = Budget.calcToday({ startDay: 21, snapshot: openingSnapshot, plans: [], expenses, today: '2026-12-06' });
+  // 어제까지: 설정 전 400,000 + 12/5 지출 10,000 (12/1 기록은 제외)
+  assert.equal(v.spentBefore, 410000);
+});
+
+test('다음 주기에는 남은 돈 설정이 적용되지 않는다', () => {
+  const v = Budget.calcToday({ startDay: 21, snapshot: openingSnapshot, plans: [], expenses: [], today: '2026-12-21' });
+  assert.equal(v.hasOpening, false);
+  assert.equal(v.spentBeforeSetup, 0);
+});
+
+test('지금 남아 있는 돈 검증: 0원 이상, 기본 예산 이하', () => {
+  assert.equal(Budget.validateOpeningBalance(0, 1000000), null);
+  assert.equal(Budget.validateOpeningBalance(600000, 1000000), null);
+  assert.ok(Budget.validateOpeningBalance('', 1000000));
+  assert.ok(Budget.validateOpeningBalance(-1, 1000000));
+  assert.ok(Budget.validateOpeningBalance(1200000, 1000000));
+});
+
+// ---------------------------------------------------------------
 // 입력 검증
 // ---------------------------------------------------------------
 const today = '2026-12-05';

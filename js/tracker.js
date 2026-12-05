@@ -116,10 +116,32 @@
     $('w-start-day').value = saved ? saved.startDay : '';
     $('w-budget').value = saved ? saved.baseBudget : '';
     $('w-savings').value = saved && saved.savingsGoal ? saved.savingsGoal : '';
+    // 다시 하는 경우, 이번 주기에 저장해 둔 "남아 있던 돈"이 있으면 채워 둔다
+    const snap = saved ? Store.peekSnapshot(Budget.getCycle(Budget.todayStr(), saved.startDay).start) : null;
+    $('w-opening').value = snap && typeof snap.openingBalance === 'number' ? snap.openingBalance : '';
     wizardFixed = createFixedEditor($('w-fixed'), saved ? saved.fixedExpenses : []);
     $('w-sample-note').hidden = !Store.isSample();
-    App.showErrors('w-', ['start-day', 'budget', 'savings'], {});
+    App.showErrors('w-', ['start-day', 'budget', 'opening', 'savings'], {});
     goStep(1);
+  }
+
+  // 입력한 시작일 기준으로 오늘이 주기 첫날이 아니면(= 주기 중간에 시작) 이번 주기 정보를 돌려준다
+  function midCycleInfo() {
+    const today = Budget.todayStr();
+    const cycle = Budget.getCycle(today, Number($('w-start-day').value));
+    return cycle.start === today ? null : cycle;
+  }
+
+  // 2단계: 주기 중간에 시작하는 경우에만 "지금 남아 있는 돈"을 물어본다
+  function updateOpeningField() {
+    const cycle = midCycleInfo();
+    $('w-opening-field').hidden = !cycle;
+    if (cycle) {
+      const passed = Budget.diffDays(Budget.todayStr(), cycle.start);
+      $('w-opening-hint').textContent =
+        `이번 주기(${App.formatShort(cycle.start)} ~ ${App.formatShort(cycle.end)})가 이미 ${passed}일 지났어요. ` +
+        '이번 주기 돈 중에 지금 남아 있는 금액을 적어 주세요. 그동안 쓴 돈을 빼고 정확하게 계산해 드려요.';
+    }
   }
 
   function goStep(n) {
@@ -135,6 +157,7 @@
     $('w-prev').style.visibility = n > 1 || canCancel ? 'visible' : 'hidden';
     $('w-skip').hidden = n !== 3;
     $('w-next').textContent = n === 3 ? '완료' : '다음';
+    if (n === 2) updateOpeningField();
 
     const firstInput = document.querySelector(`.wizard-step[data-step="${n}"] input`);
     if (firstInput) firstInput.focus();
@@ -151,9 +174,13 @@
     }
 
     if (wizardStep === 2) {
-      const error = Budget.checkMoney(App.readNumber($('w-budget')), { label: '기본 예산' });
-      App.showErrors('w-', ['budget'], { budget: error });
-      if (!error) goStep(3);
+      const budget = App.readNumber($('w-budget'));
+      const errors = { budget: Budget.checkMoney(budget, { label: '기본 예산' }) };
+      if (!$('w-opening-field').hidden && !errors.budget) {
+        errors.opening = Budget.validateOpeningBalance(App.readNumber($('w-opening')), budget);
+      }
+      App.showErrors('w-', ['budget', 'opening'], errors);
+      if (!errors.budget && !errors.opening) goStep(3);
       return;
     }
 
@@ -170,14 +197,21 @@
     if (Store.isSample()) Store.clearAll(); // 예시 데이터는 지우고 내 데이터로 새로 시작
 
     const old = Store.getSettings() || Store.DEFAULT_SETTINGS;
-    applySettings({
+    const settings = {
       ...Store.DEFAULT_SETTINGS,
       ...old,
       startDay: Number($('w-start-day').value),
       baseBudget: Number($('w-budget').value),
       fixedExpenses,
       savingsGoal,
-    });
+    };
+    applySettings(settings);
+
+    // 주기 중간에 시작했다면 "지금 남아 있는 돈"을 이번 주기에 기록, 첫날이면 지운다
+    const today = Budget.todayStr();
+    const cycle = Budget.getCycle(today, settings.startDay);
+    const midCycle = cycle.start !== today;
+    Store.setOpening(cycle.start, midCycle ? Number($('w-opening').value) : null, today);
 
     $('sample-banner').hidden = true;
     history.replaceState(null, '', 'tracker.html'); // 주소의 #setup 지우기
@@ -228,7 +262,8 @@
         ${row('저축 목표', v.savingsGoal, '−')}
         ${v.plannedTotal ? row('계획 지출', v.plannedTotal, '−') : ''}
         <tr class="total"><td>쓸 수 있는 돈</td><td>${App.won(v.available)}</td></tr>
-        ${row('어제까지 쓴 돈', v.spentBefore, '−')}
+        ${v.hasOpening ? row('설정 전에 쓴 돈 (예산 − 설정 때 남은 돈)', v.spentBeforeSetup, '−') : ''}
+        ${row(v.hasOpening ? '설정 후 어제까지 쓴 돈' : '어제까지 쓴 돈', v.spentBefore - v.spentBeforeSetup, '−')}
         <tr class="total"><td>오늘 아침 남은 돈</td><td>${App.won(Math.max(0, v.remainingBefore))}</td></tr>
         <tr><td>남은 날 (오늘 포함)</td><td>${v.remainingDays}일</td></tr>
         <tr class="total"><td>오늘 써도 되는 돈</td><td>${App.won(v.dailyAllowance)}</td></tr>
@@ -421,6 +456,20 @@
     if (hasError || !settingsFixed.addPending()) return;
 
     const old = Store.getSettings();
+
+    // 주기 중간에 돈 받는 날을 바꾸면 주기가 새로 계산된다는 것을 먼저 알려준다
+    if (old.startDay !== startDay) {
+      const today = Budget.todayStr();
+      const next = Budget.getCycle(today, startDay);
+      const message =
+        `돈 받는 날을 매달 ${startDay}일로 바꾸면 이번 주기가 ` +
+        `${App.formatShort(next.start)} ~ ${App.formatShort(next.end)}로 새로 계산돼요.` +
+        (next.start !== today
+          ? '\n\n이미 지난 날에 쓴 돈까지 정확히 반영하려면, 저장한 뒤 [설정 마법사 다시 하기]에서 지금 남아 있는 돈을 적어 주세요.'
+          : '') +
+        '\n\n계속할까요?';
+      if (!confirm(message)) return;
+    }
     applySettings({
       ...old,
       startDay,
@@ -490,6 +539,10 @@
     });
 
     $('settings-form').addEventListener('submit', onSettingsSubmit);
+    $('btn-rewizard').addEventListener('click', () => {
+      location.hash = 'setup'; // hashchange → showSetup()
+      window.scrollTo(0, 0);
+    });
     $('btn-sample').addEventListener('click', onSampleClick);
     $('btn-reset').addEventListener('click', onResetClick);
 

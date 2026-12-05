@@ -151,13 +151,27 @@
   // "오늘 남은 금액"만 줄어든다. (하루 동안 기준이 흔들리지 않게 하려는 설계)
   //
   // input = { startDay, snapshot, expenses, plans, today }
-  //   snapshot: 이번 주기의 설정 보관본 { baseBudget, fixedExpenses, savingsGoal, extraIncomes }
+  //   snapshot: 이번 주기의 설정 보관본
+  //     { baseBudget, fixedExpenses, savingsGoal, extraIncomes, openingBalance?, openingDate? }
+  //
+  // [주기 중간에 시작한 경우]
+  //   주기 중간에 처음 설정하면, 그 전에 쓴 돈은 기록이 없다. 그래서 설정할 때 "지금 남아 있는 돈"
+  //   (openingBalance)을 받아 "기본 예산 − 남은 돈"을 설정 전에 이미 쓴 돈으로 본다.
+  //   설정한 날(openingDate) 이전 날짜의 지출 기록은 이미 남은 돈에 반영되어 있으므로
+  //   두 번 빼지 않도록 계산에서 제외한다. (기록 자체는 리포트에서 볼 수 있게 남겨 둔다)
+  //   고정지출은 아직 나가지 않은 것으로 보고 그대로 뺀다. (권장액을 넉넉하게 잡지 않는 쪽)
   // ---------------------------------------------------------------
   function calcToday(input) {
     const { startDay, snapshot, today } = input;
     const expenses = input.expenses || [];
     const plans = input.plans || [];
     const cycle = getCycle(today, startDay);
+
+    const hasOpening =
+      typeof snapshot.openingBalance === 'number' &&
+      typeof snapshot.openingDate === 'string' &&
+      isInCycle(snapshot.openingDate, cycle);
+    const spentBeforeSetup = hasOpening ? (Number(snapshot.baseBudget) || 0) - snapshot.openingBalance : 0;
 
     const extraIncome = sumAmount(snapshot.extraIncomes || []);
     const fixedTotal = sumAmount(snapshot.fixedExpenses || []);
@@ -168,8 +182,10 @@
     const available = (Number(snapshot.baseBudget) || 0) + extraIncome - fixedTotal - savingsGoal - plannedTotal;
 
     // 변동지출: 이번 주기 지출 중 "결제 완료된 계획 지출"을 뺀 것 (이미 위에서 뺐으므로 두 번 빼지 않기)
-    const variable = expenses.filter((e) => isInCycle(e.date, cycle) && !e.planned);
-    const spentBefore = sumAmount(variable.filter((e) => e.date < today));
+    const variable = expenses.filter(
+      (e) => isInCycle(e.date, cycle) && !e.planned && !(hasOpening && e.date < snapshot.openingDate)
+    );
+    const spentBefore = spentBeforeSetup + sumAmount(variable.filter((e) => e.date < today));
     const spentToday = sumAmount(variable.filter((e) => e.date === today));
 
     const remainingDays = diffDays(cycle.end, today) + 1; // 오늘 포함
@@ -200,7 +216,9 @@
       plannedTotal,
       baseBudget: Number(snapshot.baseBudget) || 0,
       available,
-      spentBefore,
+      hasOpening,
+      spentBeforeSetup, // 주기 중간에 시작한 경우, 설정 전에 이미 쓴 돈
+      spentBefore, // 어제까지 쓴 돈 (설정 전에 쓴 돈 포함)
       spentToday,
       spentTotal,
       remainingDays,
@@ -260,6 +278,16 @@
     return { ok: Object.keys(errors).length === 0, errors };
   }
 
+  // 주기 중간에 시작할 때 받는 "지금 남아 있는 돈": 0원 이상, 기본 예산 이하
+  function validateOpeningBalance(value, baseBudget) {
+    const error = checkMoney(value, { min: 0, label: '지금 남아 있는 돈' });
+    if (error) return error;
+    if (Number(value) > Number(baseBudget)) {
+      return '기본 예산보다 많을 수 없어요. 지난 주기에서 남은 돈이 있다면 기본 예산에 더해 주세요.';
+    }
+    return null;
+  }
+
   function validateStartDay(value) {
     const num = Number(value);
     if (value === '' || !Number.isInteger(num) || num < 1 || num > 31) return '1일부터 31일 사이로 골라 주세요.';
@@ -284,6 +312,7 @@
     calcToday,
     checkMoney,
     validateExpense,
+    validateOpeningBalance,
     validateStartDay,
   };
 

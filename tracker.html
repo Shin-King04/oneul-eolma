@@ -55,6 +55,15 @@
             </div>
             <p class="error" id="w-budget-error"></p>
           </div>
+          <!-- 오늘이 주기 첫날이 아닐 때만 보인다: 이미 쓴 돈을 반영하기 위해 -->
+          <div class="field opening-field" id="w-opening-field" hidden>
+            <label for="w-opening">지금 남아 있는 돈</label>
+            <p class="hint" id="w-opening-hint"></p>
+            <div class="money-input">
+              <input type="number" id="w-opening" inputmode="numeric" min="0" step="1" placeholder="예: 600000">
+            </div>
+            <p class="error" id="w-opening-error"></p>
+          </div>
         </div>
 
         <div class="wizard-step" data-step="3" hidden>
@@ -182,6 +191,7 @@
               <div class="settings-group">
                 <span class="field-label">데이터 관리</span>
                 <div class="btn-row">
+                  <button type="button" class="btn btn-light btn-small" id="btn-rewizard">설정 마법사 다시 하기</button>
                   <button type="button" class="btn btn-light btn-small" id="btn-sample">예시 데이터 불러오기</button>
                   <button type="button" class="btn btn-danger btn-small" id="btn-reset">전체 초기화</button>
                 </div>

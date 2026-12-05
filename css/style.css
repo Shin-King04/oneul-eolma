@@ -588,10 +588,15 @@ select.has-error {
 /* ---------------- 지출 목록 ---------------- */
 .list-head {
   display: flex;
+  flex-wrap: wrap; /* 좁은 화면에서는 주기 이동 버튼을 다음 줄로 */
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.list-head h2 {
+  white-space: nowrap;
 }
 
 .cycle-nav {
@@ -717,6 +722,17 @@ select.has-error {
   margin-top: 20px;
 }
 
+/* 주기 중간 시작: 지금 남아 있는 돈 */
+.opening-field {
+  background: var(--coral-soft);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.opening-field .hint {
+  color: var(--text);
+}
+
 /* 고정지출 편집 목록 */
 .fixed-list {
   list-style: none;
@@ -785,6 +801,8 @@ details.settings[open] summary::after {
 .calc-table td:last-child {
   text-align: right;
   font-weight: 600;
+  white-space: nowrap; /* "− 100,000원"이 두 줄로 나뉘지 않게 */
+  padding-left: 8px;
 }
 
 .calc-table tr.total td {

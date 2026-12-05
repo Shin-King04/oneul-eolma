@@ -130,6 +130,21 @@
       this.saveCycles(cycles);
     },
 
+    // 주기 중간에 시작할 때 받은 "지금 남아 있는 돈" 저장 (balance가 null이면 지움)
+    setOpening(cycleStart, balance, date) {
+      const cycles = this.getCycles();
+      const snap = cycles[cycleStart];
+      if (!snap) return;
+      if (balance === null) {
+        delete snap.openingBalance;
+        delete snap.openingDate;
+      } else {
+        snap.openingBalance = balance;
+        snap.openingDate = date;
+      }
+      this.saveCycles(cycles);
+    },
+
     // ---------- 예시 데이터 표시 ----------
     isSample() {
       return load('isSample', false) === true;
