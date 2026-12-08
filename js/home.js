@@ -2,6 +2,7 @@
  * 오늘얼마 — 홈 페이지 (home.js)
  *   - 처음 방문(설정 없음): 서비스 소개 + [3단계로 시작하기] / [예시 데이터로 둘러보기]
  *   - 다시 방문: 오늘 써도 되는 돈 카드, 주기 진행, 빠른 기록, 오늘 기록
+ *   - 새 주기 첫 7일: 지난 주기 정산 회고(F12) 알림 / 지난 회고에서 남긴 다짐 보여주기
  */
 (function () {
   'use strict';
@@ -24,7 +25,44 @@
     $('reminder-tip').hidden = Boolean(state.settings.reminderAddedAt);
     App.renderTodayCard($('today-card'), state);
     App.renderCycleCard($('cycle-card'), state);
+    renderReflectBanner(state);
+    renderPledge(state);
     renderTodayList(state.v.today);
+  }
+
+  const REFLECT_NOTICE_DAYS = 7; // 새 주기가 시작되고 7일 동안만 알린다
+
+  // 새 주기가 시작됐는데 지난 주기 회고를 아직 안 했으면 알린다
+  // (지난 주기에 계획 지출이 아닌 기록이 있고, 회고가 없거나 주기 중간에 한 점검뿐일 때)
+  function renderReflectBanner(state) {
+    const { v, settings } = state;
+    const el = $('reflect-banner');
+    const day = v.cycle.totalDays - v.remainingDays + 1; // 이번 주기 며칠째
+    const prev = Budget.prevCycle(v.cycle, settings.startDay);
+    const saved = Store.getReflection(prev.start);
+    const hasRecords = Store.getExpenses().some((e) => !e.planned && Budget.isInCycle(e.date, prev));
+    const show = day <= REFLECT_NOTICE_DAYS && hasRecords && (!saved || saved.partial);
+    el.hidden = !show;
+    if (!show) return;
+    el.innerHTML = `
+      <div class="missing-text">
+        <strong>📝 새 주기가 시작됐어요! 지난 주기를 돌아볼까요?</strong>
+        <span>${App.formatShort(prev.start)} ~ ${App.formatShort(prev.end)} 주기의 큰 지출에 "꼭 필요했나요?"로 답해 보세요. 1~2분이면 끝나요.</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-small" href="report.html?cycle=${prev.start}#reflect">회고하기</a>
+      </div>`;
+  }
+
+  // 지난 주기 회고에서 남긴 다짐을 주기 카드 아래에 보여준다
+  function renderPledge(state) {
+    const prev = Budget.prevCycle(state.v.cycle, state.settings.startDay);
+    const saved = Store.getReflection(prev.start);
+    if (!saved || !saved.pledge) return;
+    $('cycle-card').insertAdjacentHTML(
+      'beforeend',
+      `<p class="pledge-line">📌 이번 주기 다짐: “${App.escapeHtml(saved.pledge)}”</p>`
+    );
   }
 
   function renderTodayList(today) {

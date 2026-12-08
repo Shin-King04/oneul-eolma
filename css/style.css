@@ -1431,3 +1431,285 @@ details.settings[open] summary::after {
   color: var(--ok);
   font-weight: 700;
 }
+
+/* ---------------- 리포트: 정산 회고 (F12) ---------------- */
+.reflect-intro {
+  text-align: center;
+  padding: 32px 20px;
+}
+
+.reflect-intro .btn {
+  margin-top: 8px;
+}
+
+.lead-q {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--coral-dark);
+  margin: 4px 0 8px;
+}
+
+.reflect-note {
+  margin-top: 14px;
+}
+
+.pledge-line {
+  background: var(--caution-soft);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quiz-progress {
+  margin-bottom: 18px;
+}
+
+.quiz-kind {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.quiz-title {
+  margin: 4px 0 2px;
+  font-size: 1.3rem;
+}
+
+.quiz-amount {
+  margin: 0 0 4px;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.quiz-items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+
+.quiz-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.9rem;
+}
+
+.quiz-question {
+  margin: 18px 0 8px;
+  font-weight: 700;
+}
+
+.verdict-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.verdict-btn {
+  font: inherit;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px;
+  min-height: 72px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.verdict-btn span {
+  font-size: 1.6rem;
+}
+
+.verdict-btn:hover {
+  border-color: var(--coral);
+}
+
+.verdict-need[aria-pressed='true'] {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.verdict-unsure[aria-pressed='true'] {
+  border-color: var(--caution);
+  background: var(--caution-soft);
+}
+
+.verdict-waste[aria-pressed='true'] {
+  border-color: var(--over);
+  background: var(--over-soft);
+}
+
+.filter-chip[aria-pressed='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+  color: var(--coral-dark);
+  font-weight: 700;
+}
+
+.quiz-nav {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+
+.waste-box {
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--over-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.waste-box strong {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--over);
+}
+
+.waste-box.is-zero {
+  background: var(--ok-soft);
+}
+
+.waste-box.is-zero strong {
+  color: var(--ok);
+}
+
+.waste-conv {
+  font-weight: 700;
+}
+
+.verdict-count {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.verdict-count div {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.verdict-count strong {
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.result-line {
+  margin: 6px 0;
+}
+
+.link-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  background: none;
+  border: none;
+  padding: 0 4px;
+  color: var(--coral-dark);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.answer-review {
+  margin: 12px 0;
+}
+
+.answer-review summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.answer-review small {
+  color: var(--muted);
+}
+
+.pledge-field {
+  margin-top: 16px;
+}
+
+.pledge-chips {
+  margin-top: 8px;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.history-item {
+  font: inherit;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.history-item:hover,
+.history-item.is-current {
+  border-color: var(--coral);
+}
+
+.history-item.is-current {
+  background: var(--coral-soft);
+}
+
+.history-range {
+  font-weight: 700;
+}
+
+.history-pledge {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+@media (max-width: 420px) {
+  .verdict-btn {
+    font-size: 0.85rem;
+  }
+  .quiz-amount,
+  .waste-box strong {
+    font-size: 1.7rem;
+  }
+}
+
+/* 아직 누를 수 없는 버튼 (회고에서 답을 고르기 전 [다음]) */
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 회고 문제를 넘길 때 위의 고정 메뉴에 가리지 않게 */
+#reflect-area {
+  scroll-margin-top: calc(var(--nav-height) + 12px);
+}

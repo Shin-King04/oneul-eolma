@@ -45,11 +45,32 @@
     { id: 'info', name: '정보형 (숫자만)' },
   ];
 
+  // 정산 회고 결과 한마디 (F12, 말투 설정 적용)
+  const REFLECT_MESSAGES = {
+    haeyo: {
+      waste: (r) => `아까운 지출 ${won(r.wasteTotal)}을 찾았어요. 다음 주기엔 이만큼 아낄 수 있어요!`,
+      none: () => '모두 필요한 지출이었어요. 지금처럼만 써요!',
+    },
+    banmal: {
+      waste: (r) => `아까운 지출 ${won(r.wasteTotal)} 찾았어! 다음 주기엔 이만큼 아껴 보자!`,
+      none: () => '전부 필요한 지출이었네. 잘하고 있어!',
+    },
+    info: {
+      waste: (r) => `아까운 지출 합계: ${won(r.wasteTotal)}`,
+      none: () => '아까운 지출 없음',
+    },
+  };
+
+  function reflectMessage(result, tone) {
+    const set = REFLECT_MESSAGES[tone] || REFLECT_MESSAGES.haeyo;
+    return result.wasteTotal > 0 ? set.waste(result) : set.none(result);
+  }
+
   function coachMessage(v, tone) {
     const set = MESSAGES[tone] || MESSAGES.haeyo;
     if (v.status === 'over' && v.tomorrowAllowance === null) return set.overLastDay(v);
     return set[v.status](v);
   }
 
-  global.Messages = { TONES, coachMessage, won };
+  global.Messages = { TONES, coachMessage, reflectMessage, won };
 })(window);

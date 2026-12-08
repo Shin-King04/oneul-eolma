@@ -2,7 +2,7 @@
  * 오늘얼마 — 리포트 페이지 (report.js)
  *   - 탭 ① 주기 리포트 (F11): 주기 고르기, 요약, 카테고리별 막대그래프, 일별 추이, 지난 주기 비교
  *   - 이번 주기의 나 (F13): 소비 습관 아바타
- *   - 탭 ② 정산 회고 (F12): 다음 단계에서 구현
+ *   - 탭 ② 정산 회고 (F12): reflect-ui.js가 그린다 (주기 고르기는 두 탭이 함께 쓴다)
  * 숫자 계산은 report-calc.js가 하고, 이 파일은 화면에 그리기만 한다.
  */
 (function () {
@@ -43,13 +43,40 @@
     });
 
     // 첫 주기(그 전 기록 없음)면 makeAvatar가 알아서 가장 많이 쓴 카테고리로 정한다
-    renderAvatar(ReportCalc.makeAvatar(report, expenses, Budget.prevCycle(viewCycle, settings.startDay)), report);
+    const avatar = ReportCalc.makeAvatar(report, expenses, Budget.prevCycle(viewCycle, settings.startDay));
+    renderAvatar(avatar, report);
     renderSummary(report);
     renderCategories(report);
     renderDaily(report);
     renderCompare(
       ReportCalc.compareWithPrevious({ cycle: viewCycle, startDay: settings.startDay, expenses, today: v.today })
     );
+
+    // 탭 ② 정산 회고: 지난 주기는 마지막 날까지, 이번 주기는 오늘까지 돌아본다
+    ReflectionUI.render({
+      cycle: viewCycle,
+      isCurrent,
+      lastDay: report.lastDay,
+      dailyBudget: report.budget && report.budget.available > 0 ? report.budget.dailyBudget : 0,
+      avatar,
+      settings,
+      onSelectCycle: (start) => {
+        if (showCycle(start)) $('report-cycle-label').scrollIntoView({ block: 'nearest' });
+      },
+      onShowAvatar: () => {
+        selectTab('cycle');
+        $('avatar').scrollIntoView({ block: 'start' });
+      },
+    });
+  }
+
+  // 특정 주기로 이동 (지난 회고 기록 목록, 홈 알림의 ?cycle= 링크)
+  function showCycle(start) {
+    const target = Budget.getCycle(start, state.settings.startDay);
+    if (target.start > state.v.cycle.start || target.start < oldestCycle().start) return false;
+    viewCycle = target;
+    render();
+    return true;
   }
 
   // ---------------------------------------------------------------
@@ -331,6 +358,8 @@
       render();
     });
 
-    render();
+    // report.html?cycle=YYYY-MM-DD 로 들어오면 그 주기를 연다 (홈의 "지난 주기 회고하기" 알림)
+    const param = new URLSearchParams(location.search).get('cycle');
+    if (!(Budget.isValidDateStr(param) && showCycle(param))) render();
   });
 })();

@@ -13,6 +13,7 @@
  *              (planned·planId: 계획 지출을 [결제 완료]해서 만든 기록)
  *   plans    : 계획 지출 목록 [{ id, name, amount, category, date, paid, paidDate, expenseId }] (F10)
  *   noSpendDays : [안 썼어요]로 표시한 무지출 날짜 목록 (F19 빈 날 안내에서 제외)
+ *   reflections : 주기별 정산 회고 결과 { '주기 시작일': { cycleStart, cycleEnd, partial, savedAt, questions, answers, result, pledge } } (F12)
  *   isSample : 예시 데이터를 보고 있는지 여부
  */
 (function (global) {
@@ -182,6 +183,19 @@
       const list = this.getNoSpendDays();
       if (!list.includes(date)) list.push(date);
       save('noSpendDays', list);
+    },
+
+    // ---------- 정산 회고 (F12): 주기마다 하나, 다시 하면 덮어쓴다 ----------
+    getReflections() {
+      return load('reflections', {});
+    },
+    getReflection(cycleStart) {
+      return this.getReflections()[cycleStart] || null;
+    },
+    saveReflection(reflection) {
+      const all = this.getReflections();
+      all[reflection.cycleStart] = reflection;
+      save('reflections', all);
     },
 
     // ---------- 주기별 설정 보관본 ----------

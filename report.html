@@ -43,14 +43,15 @@
         </div>
       </div>
 
+      <!-- 주기 고르기: 두 탭이 함께 쓴다 -->
+      <div class="report-cycle-nav cycle-nav">
+        <button type="button" class="icon-btn" id="report-prev" aria-label="이전 주기">◀</button>
+        <span id="report-cycle-label" aria-live="polite"></span>
+        <button type="button" class="icon-btn" id="report-next" aria-label="다음 주기">▶</button>
+      </div>
+
       <!-- 탭 ① 주기 리포트 (F11) + 이번 주기의 나 (F13) -->
       <div id="panel-cycle" role="tabpanel" aria-labelledby="tab-cycle">
-        <div class="report-cycle-nav cycle-nav">
-          <button type="button" class="icon-btn" id="report-prev" aria-label="이전 주기">◀</button>
-          <span id="report-cycle-label" aria-live="polite"></span>
-          <button type="button" class="icon-btn" id="report-next" aria-label="다음 주기">▶</button>
-        </div>
-
         <div class="two-col">
           <div>
             <section class="card avatar-card" id="avatar" aria-label="소비 습관 아바타"></section>
@@ -73,12 +74,12 @@
         </div>
       </div>
 
-      <!-- 탭 ② 정산 회고 (F12): 다음 단계에서 구현 -->
+      <!-- 탭 ② 정산 회고 (F12): 큰 지출을 하나씩 돌아보는 퀴즈 -->
       <div id="panel-reflect" role="tabpanel" aria-labelledby="tab-reflect" hidden>
-        <section class="card coming">
-          <div class="coming-emoji" aria-hidden="true">📝</div>
-          <h2>정산 회고</h2>
-          <p class="hint">큰 지출을 하나씩 돌아보며 "꼭 필요한 지출이었나요?"에 답하는 퀴즈예요. 곧 열려요!</p>
+        <div id="reflect-area"></div>
+        <section class="card" id="reflect-history" hidden>
+          <h2>지난 회고 기록</h2>
+          <ul class="history-list" id="reflect-history-list"></ul>
         </section>
       </div>
     </section>
@@ -91,6 +92,8 @@
   <script src="js/common.js" defer></script>
   <script src="js/sample.js" defer></script>
   <script src="js/report-calc.js" defer></script>
+  <script src="js/reflection.js" defer></script>
+  <script src="js/reflect-ui.js" defer></script>
   <script src="js/report.js" defer></script>
 </body>
 </html>

@@ -38,7 +38,7 @@
     if (rand() < (isCurrent ? 0.3 : 0.4)) add('food', between(18000, 32000), '배달 야식');
     if (dayIndex % 7 === 5) add('leisure', between(15000, 40000), ['노래방', '영화', 'PC방', '보드게임 카페'][dayIndex % 4]);
     if (rand() < 0.2) add('transport', between(1500, 12000), rand() < 0.5 ? '버스' : '택시');
-    if (dayIndex % 8 === 3) add('shopping', between(25000, 60000), ['옷', '화장품', '온라인 쇼핑', '신발'][dayIndex % 4]);
+    if (dayIndex % 8 === 3) add('shopping', between(25000, 60000), ['옷', '화장품', '온라인 쇼핑', '신발'][Math.floor(dayIndex / 8) % 4]);
     if (dayIndex % 10 === 6) add('study', between(8000, 20000), '전공 책·프린트');
     return list;
   }
@@ -107,7 +107,39 @@
     Store.saveExpenses(expenses);
     Store.savePlans(plans);
     Store.saveCycles({ [previous.start]: { ...snapshot }, [current.start]: currentSnapshot });
+    Store.saveReflection(sampleReflection(previous, settings, expenses));
     Store.setSample(true);
+  }
+
+  // 지난 주기는 정산 회고(F12)까지 마친 상태로 둔다 → 홈에 "이번 주기 다짐", 리포트에 "지난 회고 기록"이 보인다
+  //   답: 하루 예산을 크게 넘긴 날은 "아까워요(약속·분위기)", 큰 지출은 차례로 "필요했어요" → "애매해요" → "아까워요(충동구매)"
+  function sampleReflection(previous, settings, expenses) {
+    const available = settings.baseBudget - Budget.sumAmount(settings.fixedExpenses) - settings.savingsGoal;
+    const questions = Reflection.buildQuiz({
+      cycle: previous,
+      expenses,
+      lastDay: previous.end,
+      dailyBudget: Math.floor(available / previous.totalDays),
+    });
+    const answers = {};
+    const order = [{ verdict: 'need' }, { verdict: 'unsure' }, { verdict: 'waste', reason: 'impulse' }];
+    let n = 0;
+    questions.forEach((q) => {
+      if (q.kind === 'day') answers[q.id] = { verdict: 'waste', reason: 'social' };
+      else answers[q.id] = { ...order[Math.min(n++, order.length - 1)] };
+    });
+    const result = Reflection.summarize(questions, answers, settings);
+    return {
+      cycleStart: previous.start,
+      cycleEnd: previous.end,
+      partial: false,
+      lastDay: previous.end,
+      savedAt: Date.now(),
+      questions,
+      answers,
+      result,
+      pledge: Reflection.pledgeSuggestions(result)[0],
+    };
   }
 
   global.Sample = { loadSampleData };
