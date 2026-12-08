@@ -42,4 +42,4 @@
 - 앱 안 브라우저로 모바일(375px)·PC 화면을 직접 보며 확인, 화면 문제 16건 기록·수정
 
 ## 6. 배포 URL
-- (배포 후 기록)
+- https://oneul-eolma-pink.vercel.app (2026-12-08 첫 배포, GitHub main에 push하면 자동 재배포)

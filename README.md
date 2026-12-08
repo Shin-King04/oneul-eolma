@@ -2,7 +2,7 @@
 
 > 돈 받는 날을 기준으로 **"오늘 얼마까지 써도 되는지"**를 매일 알려주는 웹 서비스
 
-- **배포 주소:** (배포 후 기록)
+- **배포 주소:** https://oneul-eolma-pink.vercel.app
 - **PRD:** [docs/PRD.md](docs/PRD.md)
 - 만든 사람: 신동현 (20230613) · KENTECH AI 프로그래밍 Assignment 3
 
