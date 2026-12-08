@@ -133,39 +133,80 @@ test('지난 주기 기록이 없으면 hasPrevData가 false', () => {
 // ---------------------------------------------------------------
 // 소비 습관 아바타 (F13)
 // ---------------------------------------------------------------
-test('식비가 1등이고 배달 비율이 30% 이상이면 배달왕 (계획 지출 KTX는 제외하고 판단)', () => {
-  const a = ReportCalc.makeAvatar(report(null), expenses);
+test('첫 주기(지난 주기 없음): 가장 많이 쓴 식비, 배달 30% 이상이면 배달왕 (계획 지출 KTX는 제외)', () => {
+  const a = ReportCalc.makeAvatar(report(null), expenses, null);
+  assert.equal(a.reason, 'top');
   assert.equal(a.title, '배달왕');
   assert.deepEqual(a.props, ['🍔', '🍕', '🛵']);
-  assert.equal(a.topCategory.id, 'food');
-  assert.equal(Math.round(a.topCategory.share * 100), 86); // 30,000 ÷ 35,000
-  assert.equal(a.wallet, null); // 예산을 모르는 주기
+  assert.equal(a.pick.id, 'food');
+  assert.equal(Math.round(a.pick.share * 100), 86); // 30,000 ÷ 35,000
+  assert.equal(a.mood, null); // 예산을 모르는 주기
+  assert.equal(a.character, '🧑‍🎓');
 });
 
 test('배달 비율이 낮으면 식비 기본 칭호', () => {
   const list = expenses.map((e) => (e.id === 'e2' ? { ...e, memo: '학식', amount: 2000 } : e));
-  const a = ReportCalc.makeAvatar(report(null, list), list);
+  const a = ReportCalc.makeAvatar(report(null, list), list, null);
   assert.equal(a.title, '맛집 탐험가');
 });
 
-test('예산 페이스가 80% 이하면 알뜰 마스터, 지갑은 💰', () => {
-  const a = ReportCalc.makeAvatar(report(), expenses);
-  assert.equal(a.title, '알뜰 마스터');
-  assert.deepEqual(a.props, ['🍔', '🍕', '🛵']); // 소품은 가장 많이 쓴 카테고리 그대로
-  assert.equal(a.wallet.emoji, '💰');
+// 비중 비교용 데이터: 이번 주기 식비 60,000·카페 30,000 / 지난 주기 식비 80,000·카페 10,000
+function shareCase(cafeNow, cafeThen) {
+  return [
+    { id: 'a1', date: '2026-11-02', amount: 60000, category: 'food', memo: '' },
+    { id: 'a2', date: '2026-11-03', amount: cafeNow, category: 'cafe', memo: '' },
+    { id: 'b1', date: '2026-10-02', amount: 80000, category: 'food', memo: '' },
+    { id: 'b2', date: '2026-10-03', amount: cafeThen, category: 'cafe', memo: '' },
+  ];
+}
+
+test('식비가 1등이어도 지난 주기보다 비중이 가장 많이 늘어난 카페를 고른다', () => {
+  const list = shareCase(30000, 10000); // 카페 비중 11% → 33%
+  const a = ReportCalc.makeAvatar(report(null, list), list, october);
+  assert.equal(a.reason, 'rise');
+  assert.equal(a.title, '카페 단골');
+  assert.equal(a.topCategory.id, 'food');
+  assert.equal(a.description, '☕ 카페·간식 비중이 지난 주기보다 늘었어요 (11% → 33%)');
 });
 
-test('기간보다 빨리 쓰면 지갑이 👛', () => {
-  // 쓸 수 있는 돈 = 100,000 − 60,000(계획) = 40,000, 10일째 예상 사용 13,333원인데 35,000원 사용
-  const snap = { baseBudget: 100000, fixedExpenses: [], savingsGoal: 0, extraIncomes: [] };
-  const a = ReportCalc.makeAvatar(report(snap), expenses);
-  assert.equal(a.title, '배달왕');
-  assert.equal(a.wallet.emoji, '👛');
-  assert.equal(a.wallet.label, '지갑이 빨리 비어 가요');
+test('5%p 이상 늘어난 카테고리가 없으면 가장 많이 쓴 카테고리', () => {
+  const list = shareCase(28000, 33000); // 카페 비중 29% → 32% (3%p)
+  const a = ReportCalc.makeAvatar(report(null, list), list, october);
+  assert.equal(a.reason, 'top');
+  assert.equal(a.title, '맛집 탐험가');
+});
+
+// 예산 페이스에 맞춰 쓸 수 있는 돈을 정하는 보관본 (계획 지출 60,000원이 빠진 뒤의 금액 = available)
+const paceSnap = (available) => ({ baseBudget: available + 60000, fixedExpenses: [], savingsGoal: 0, extraIncomes: [] });
+
+test('표정: 페이스 80% 이하 😎 + "알뜰한" 칭호, 지갑 💰', () => {
+  const a = ReportCalc.makeAvatar(report(), expenses, null); // 페이스 23%
+  assert.equal(a.character, '😎');
+  assert.equal(a.title, '알뜰한 배달왕');
+  assert.equal(a.mood.wallet, '💰');
+  assert.equal(a.mood.label, '여유 있게 쓰는 중');
+});
+
+test('표정: 100% 이하 🙂, 120% 이하 😅, 넘으면 🥲 👛', () => {
+  // 10일째에 35,000원 사용. 페이스 = 35,000 ÷ (쓸 수 있는 돈 × 10/30)
+  assert.equal(ReportCalc.makeAvatar(report(paceSnap(116700)), expenses, null).character, '🙂'); // 90%
+  const tight = ReportCalc.makeAvatar(report(paceSnap(95500)), expenses, null); // 110%
+  assert.equal(tight.character, '😅');
+  assert.equal(tight.mood.wallet, '👛');
+  assert.equal(tight.title, '배달왕');
+  const over = ReportCalc.makeAvatar(report(paceSnap(40000)), expenses, null); // 262%
+  assert.equal(over.character, '🥲');
+  assert.equal(over.mood.label, '지갑이 빨리 비어 가요');
+});
+
+test('끝난 주기는 결과 문장으로 표시', () => {
+  const r = ReportCalc.cycleReport({ cycle: october, snapshot: paceSnap(40000), expenses, plans: [], today: TODAY });
+  const a = ReportCalc.makeAvatar(r, expenses, null); // 50,000 ÷ 100,000(10월에는 계획 지출 없음) = 50%
+  assert.equal(a.mood.label, '예산을 넉넉히 지켰어요');
 });
 
 test('변동지출 기록이 없으면 기다리는 아바타', () => {
   const list = [expenses[3]]; // 계획 지출만 있음
-  const a = ReportCalc.makeAvatar(report(snapshot, list), list);
+  const a = ReportCalc.makeAvatar(report(snapshot, list), list, october);
   assert.equal(a.empty, true);
 });

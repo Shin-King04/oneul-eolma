@@ -42,7 +42,8 @@
       today: v.today,
     });
 
-    renderAvatar(ReportCalc.makeAvatar(report, expenses), report);
+    // 첫 주기(그 전 기록 없음)면 makeAvatar가 알아서 가장 많이 쓴 카테고리로 정한다
+    renderAvatar(ReportCalc.makeAvatar(report, expenses, Budget.prevCycle(viewCycle, settings.startDay)), report);
     renderSummary(report);
     renderCategories(report);
     renderDaily(report);
@@ -57,21 +58,37 @@
   function renderAvatar(a, report) {
     const who = report.isCurrent ? '이번 주기의 나' : `${App.formatShort(report.cycle.start)} ~ ${App.formatShort(report.cycle.end)} 주기의 나`;
     const props = a.props.map((p, i) => `<span class="avatar-prop prop-${i + 1}">${p}</span>`).join('');
-    const wallet = a.wallet
-      ? `<p class="avatar-wallet ${a.wallet.ok ? 'is-ok' : 'is-low'}"><span aria-hidden="true">${a.wallet.emoji}</span> ${a.wallet.label}</p>`
-      : '';
+    const m = a.mood;
+    const moodBadge = m ? `<p class="avatar-wallet is-${m.tone}"><span aria-hidden="true">${m.wallet}</span> ${m.label}</p>` : '';
+
+    // 보조 설명: 늘어난 카테고리를 보여줄 때는 가장 많이 쓴 카테고리도 함께 알려준다
+    const extra = [];
+    if (!a.empty && a.reason === 'rise' && a.topCategory.id !== a.pick.id) {
+      extra.push(`가장 많이 쓴 건 ${a.topCategory.emoji} ${a.topCategory.name}(${Math.round(a.topCategory.share * 100)}%)예요.`);
+    }
+    if (!a.empty && a.props.includes('🛵')) extra.push(`식비 중 배달이 ${Math.round(a.deliveryShare * 100)}%예요.`);
+
     $('avatar').innerHTML = `
       <div class="avatar-stage" aria-hidden="true">
         <span class="avatar-char">${a.character}</span>
         ${props}
-        ${a.wallet ? `<span class="avatar-prop prop-wallet">${a.wallet.emoji}</span>` : ''}
+        ${m ? `<span class="avatar-prop prop-wallet">${m.wallet}</span>` : ''}
       </div>
       <div class="avatar-info">
         <p class="avatar-who">${who}</p>
         <h2 class="avatar-title">${a.title}</h2>
         <p class="avatar-desc">${a.description}</p>
-        ${wallet}
-        ${a.title === '배달왕' ? `<p class="hint">식비 중 배달이 ${Math.round(a.deliveryShare * 100)}%예요.</p>` : ''}
+        ${moodBadge}
+        ${extra.map((t) => `<p class="hint">${t}</p>`).join('')}
+        ${a.empty ? '' : `
+        <details class="avatar-how">
+          <summary>아바타는 이렇게 정해져요</summary>
+          <ul>
+            <li><strong>소품·칭호:</strong> 지난 주기보다 비중이 가장 많이 늘어난 카테고리 (5%p 이상 늘어난 게 없거나 첫 주기면 가장 많이 쓴 카테고리)</li>
+            <li><strong>표정:</strong> 기간 대비 예산을 쓴 속도 😎 80% 이하 · 🙂 100% 이하 · 😅 120% 이하 · 🥲 그 이상</li>
+            <li>계획 지출은 빼고 평소 습관만 봐요.</li>
+          </ul>
+        </details>`}
       </div>
     `;
   }

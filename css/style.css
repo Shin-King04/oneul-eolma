@@ -1227,9 +1227,34 @@ details.settings[open] summary::after {
   color: var(--ok);
 }
 
-.avatar-wallet.is-low {
+.avatar-wallet.is-over {
   background: var(--over-soft);
   color: var(--over);
+}
+
+.avatar-wallet.is-caution {
+  background: var(--caution-soft);
+  color: var(--caution-text);
+}
+
+/* 아바타가 정해지는 규칙 (접어 두기) */
+.avatar-how {
+  margin-top: 10px;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--muted);
+  width: 100%;
+}
+
+.avatar-how summary {
+  cursor: pointer;
+  text-align: center;
+  font-weight: 700;
+}
+
+.avatar-how ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
 }
 
 /* 요약 */

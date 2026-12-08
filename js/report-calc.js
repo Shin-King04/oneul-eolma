@@ -170,12 +170,22 @@
 
   // ---------------------------------------------------------------
   // 소비 습관 아바타 (F13)
-  //   기본 캐릭터(대학생) + 가장 많이 쓴 카테고리의 소품 이모지 + 칭호
-  //   - 계획 지출은 제외: 미리 계획한 큰돈이 아니라 평소 습관을 보여주려는 것
-  //   - 식비가 1등이고 그중 "배달" 메모가 30% 이상이면 "배달왕 🛵"
-  //   - 예산 페이스가 80% 이하(기간보다 20% 이상 천천히 씀)면 칭호를 "알뜰 마스터"로
-  //   - 지갑: 페이스가 100% 이하면 💰, 넘으면 👛 (설정 전 주기는 예산을 몰라서 표시하지 않음)
-  //   - 몸이 변하는 표현은 비하로 읽힐 수 있어서 쓰지 않고 소품으로만 표현한다
+  //   표정(예산 페이스) + 소품·칭호(이번 주기에 눈에 띄는 카테고리)
+  //
+  //   [어떤 카테고리를 보여줄까]
+  //   대학생은 대부분 식비가 가장 커서 "가장 많이 쓴 카테고리"만 보면 매번 같은 아바타가 나온다.
+  //   그래서 지난 주기보다 비중(전체 중 몇 %)이 가장 많이 늘어난 카테고리를 고른다.
+  //   - 5%p 이상 늘어난 카테고리가 없거나, 지난 주기 기록이 없으면(첫 주기) 가장 많이 쓴 카테고리
+  //   - 비중은 금액이 아니라 비율이라서, 진행 중인 주기도 지난 주기 전체와 그대로 비교할 수 있다
+  //   - 식비가 뽑히고 그중 "배달" 메모가 30% 이상이면 "배달왕 🛵"
+  //
+  //   [표정] 예산 페이스(쓴 돈 ÷ 지금까지 썼어야 할 돈)
+  //   - 80% 이하 😎 (칭호 앞에 "알뜰한"), 100% 이하 🙂, 120% 이하 😅, 넘으면 🥲
+  //   - 지갑 소품: 100% 이하 💰, 넘으면 👛
+  //   - 설정 전 주기는 예산을 몰라서 기본 캐릭터 🧑‍🎓
+  //
+  //   계획 지출은 제외한다 (미리 계획한 큰돈이 아니라 평소 습관을 보여주려는 것)
+  //   몸이 변하는 표현은 비하로 읽힐 수 있어서 쓰지 않고 표정과 소품으로만 표현한다
   // ---------------------------------------------------------------
   const CHARACTER = '🧑‍🎓';
 
@@ -190,66 +200,100 @@
   };
   const DELIVERY_STYLE = { title: '배달왕', props: ['🍔', '🍕', '🛵'] };
   const DELIVERY_SHARE = 0.3; // 식비 중 배달 비율이 이 이상이면 배달왕
-  const THRIFTY_PACE = 0.8; // 예산 페이스가 이 이하면 알뜰 마스터
+  const RISE_MIN = 0.05; // 비중이 5%p 이상 늘어야 "늘어난 카테고리"로 본다
 
-  function makeAvatar(report, expenses) {
-    const cycle = report.cycle;
-    const variable = (expenses || []).filter(
-      (e) => !e.planned && B.isInCycle(e.date, cycle) && e.date <= report.lastDay
-    );
-    const variableTotal = B.sumAmount(variable);
+  // 예산 페이스별 표정 (max 이하이면 그 단계). 지난 주기는 끝났으므로 결과 문장을 쓴다
+  const MOODS = [
+    { max: 0.8, level: 'relaxed', face: '😎', tone: 'ok', now: '여유 있게 쓰는 중', done: '예산을 넉넉히 지켰어요' },
+    { max: 1, level: 'steady', face: '🙂', tone: 'ok', now: '예산 안에서 쓰는 중', done: '예산을 지켰어요' },
+    { max: 1.2, level: 'tight', face: '😅', tone: 'caution', now: '조금 빠르게 쓰는 중', done: '예산을 조금 넘었어요' },
+    { max: Infinity, level: 'over', face: '🥲', tone: 'over', now: '지갑이 빨리 비어 가요', done: '예산을 많이 넘었어요' },
+  ];
 
-    if (variableTotal === 0) {
+  function moodOf(pace, isCurrent) {
+    if (pace === null || pace === undefined) return null;
+    const m = MOODS.find((x) => pace <= x.max);
+    return { level: m.level, face: m.face, tone: m.tone, label: isCurrent ? m.now : m.done, wallet: pace <= 1 ? '💰' : '👛' };
+  }
+
+  // 카테고리별 금액과 비중
+  function categoryShares(list) {
+    const total = B.sumAmount(list);
+    return B.CATEGORIES.map((c) => {
+      const amount = B.sumAmount(list.filter((e) => categoryOf(e) === c.id));
+      return { id: c.id, name: c.name, emoji: c.emoji, amount, share: total > 0 ? amount / total : 0 };
+    });
+  }
+
+  // report: cycleReport 결과, prevCycle: 바로 전 주기 (없으면 가장 많이 쓴 카테고리로 정한다)
+  function makeAvatar(report, expenses, prevCycle) {
+    const variableOf = (cycle, lastDay) =>
+      (expenses || []).filter((e) => !e.planned && B.isInCycle(e.date, cycle) && e.date <= lastDay);
+    const variable = variableOf(report.cycle, report.lastDay);
+    const mood = moodOf(report.budget ? report.budget.paceRatio : null, report.isCurrent);
+
+    if (B.sumAmount(variable) === 0) {
       return {
         empty: true,
         character: CHARACTER,
         props: ['🌱'],
         title: '기록을 기다리는 중',
         description: '지출을 기록하면 이번 주기의 내가 나타나요.',
-        wallet: null,
+        mood: null,
       };
     }
 
+    const now = categoryShares(variable);
     // 가장 많이 쓴 카테고리 (금액이 같으면 CATEGORIES 순서가 앞인 것)
-    const totals = B.CATEGORIES.map((c) => ({
-      ...c,
-      amount: B.sumAmount(variable.filter((e) => categoryOf(e) === c.id)),
-    }));
-    const top = totals.reduce((best, c) => (c.amount > best.amount ? c : best), totals[0]);
-    const share = top.amount / variableTotal;
+    const top = now.reduce((best, c) => (c.amount > best.amount ? c : best), now[0]);
 
-    let style = STYLES[top.id];
+    // 지난 주기보다 비중이 가장 많이 늘어난 카테고리
+    let pick = top;
+    let reason = 'top';
+    let prevShare = null;
+    if (prevCycle) {
+      const before = variableOf(prevCycle, prevCycle.end);
+      if (B.sumAmount(before) > 0) {
+        const then = categoryShares(before);
+        const rises = now.map((c, i) => ({ ...c, prevShare: then[i].share, rise: c.share - then[i].share }));
+        const best = rises.reduce((a, c) => (c.rise > a.rise ? c : a), rises[0]);
+        if (best.rise >= RISE_MIN) {
+          pick = best;
+          reason = 'rise';
+          prevShare = best.prevShare;
+        }
+      }
+    }
+
+    let style = STYLES[pick.id];
     let deliveryShare = 0;
-    if (top.id === 'food') {
+    if (pick.id === 'food') {
       const delivery = variable.filter((e) => categoryOf(e) === 'food' && /배달/.test(e.memo || ''));
-      deliveryShare = B.sumAmount(delivery) / top.amount;
+      deliveryShare = B.sumAmount(delivery) / pick.amount;
       if (deliveryShare >= DELIVERY_SHARE) style = DELIVERY_STYLE;
     }
 
-    const pace = report.budget ? report.budget.paceRatio : null;
-    const thrifty = pace !== null && pace <= THRIFTY_PACE;
-
-    let wallet = null;
-    if (pace !== null) {
-      wallet =
-        pace <= 1
-          ? { emoji: '💰', label: report.isCurrent ? '예산 안에서 쓰는 중' : '예산을 지켰어요', ok: true }
-          : { emoji: '👛', label: report.isCurrent ? '지갑이 빨리 비어 가요' : '예산을 넘었어요', ok: false };
-    }
+    const pct = (x) => Math.round(x * 100) + '%';
+    const description =
+      reason === 'rise'
+        ? `${pick.emoji} ${pick.name} 비중이 지난 주기보다 늘었어요 (${pct(prevShare)} → ${pct(pick.share)})`
+        : `${pick.emoji} ${pick.name}에 가장 많이 썼어요 (계획 지출 제외 ${pct(pick.share)})`;
 
     return {
       empty: false,
-      character: CHARACTER,
+      character: mood ? mood.face : CHARACTER,
       props: style.props,
-      title: thrifty ? '알뜰 마스터' : style.title,
-      topCategory: { id: top.id, name: top.name, emoji: top.emoji, amount: top.amount, share },
+      title: (mood && mood.level === 'relaxed' ? '알뜰한 ' : '') + style.title,
+      reason,
+      pick: { id: pick.id, name: pick.name, emoji: pick.emoji, amount: pick.amount, share: pick.share, prevShare },
+      topCategory: { id: top.id, name: top.name, emoji: top.emoji, amount: top.amount, share: top.share },
       deliveryShare,
-      description: `${top.emoji} ${top.name}에 가장 많이 썼어요 (계획 지출 제외 ${Math.round(share * 100)}%)`,
-      wallet,
+      description,
+      mood,
     };
   }
 
-  const ReportCalc = { cycleReport, compareWithPrevious, makeAvatar, STYLES, DELIVERY_STYLE, DELIVERY_SHARE, THRIFTY_PACE };
+  const ReportCalc = { cycleReport, compareWithPrevious, makeAvatar, STYLES, DELIVERY_STYLE, DELIVERY_SHARE, RISE_MIN, MOODS };
 
   global.ReportCalc = ReportCalc;
   if (typeof module !== 'undefined' && module.exports) module.exports = ReportCalc;

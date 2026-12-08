@@ -20,15 +20,22 @@
     };
   }
 
-  function makeDayExpenses(date, dayIndex, rand) {
+  // isCurrent: 이번 주기는 시험 기간이라 카페는 늘고 배달은 조금 줄어든 모습으로 만든다
+  //   → 아바타(F13)가 "지난 주기보다 비중이 늘어난 카테고리"인 카페를 보여주고,
+  //     지난 주기 "배달왕"과 달라진 모습을 바로 볼 수 있다
+  function makeDayExpenses(date, dayIndex, rand, isCurrent) {
     const list = [];
     const between = (min, max) => Math.round((min + rand() * (max - min)) / 100) * 100;
     const add = (category, amount, memo) => list.push({ date, category, amount, memo });
 
     add('food', between(6000, 15000), ['점심', '저녁', '편의점 도시락', '분식'][dayIndex % 4]);
-    if (rand() < 0.5) add('cafe', between(3000, 6500), ['아메리카노', '라떼', '디저트', '편의점 간식'][dayIndex % 4]);
+    if (isCurrent) {
+      if (rand() < 0.85) add('cafe', between(4500, 9000), ['시험공부 카페', '스터디 카페', '라떼', '디저트'][dayIndex % 4]);
+    } else if (rand() < 0.5) {
+      add('cafe', between(3000, 6500), ['아메리카노', '라떼', '디저트', '편의점 간식'][dayIndex % 4]);
+    }
     // 배달을 자주 시켜 기간보다 돈을 조금 빨리 쓰는 대학생 모습 (페이스 경고가 보이도록)
-    if (rand() < 0.4) add('food', between(18000, 32000), '배달 야식');
+    if (rand() < (isCurrent ? 0.3 : 0.4)) add('food', between(18000, 32000), '배달 야식');
     if (dayIndex % 7 === 5) add('leisure', between(15000, 40000), ['노래방', '영화', 'PC방', '보드게임 카페'][dayIndex % 4]);
     if (rand() < 0.2) add('transport', between(1500, 12000), rand() < 0.5 ? '버스' : '택시');
     if (dayIndex % 8 === 3) add('shopping', between(25000, 60000), ['옷', '화장품', '온라인 쇼핑', '신발'][dayIndex % 4]);
@@ -60,7 +67,7 @@
     let dayIndex = 0;
     for (let date = previous.start; date <= today; date = Budget.addDays(date, 1)) {
       // 오늘은 점심 한 번만 기록된 상태로 둔다
-      let dayList = date === today ? [{ date, category: 'food', amount: 9000, memo: '점심' }] : makeDayExpenses(date, dayIndex, rand);
+      let dayList = date === today ? [{ date, category: 'food', amount: 9000, memo: '점심' }] : makeDayExpenses(date, dayIndex, rand, date >= current.start);
       // 어제는 기록을 깜빡한 날로 비워 둔다 → 홈에서 "어제 기록이 비어 있어요" 안내(F19)를 바로 볼 수 있다
       if (date === yesterday) dayList = [];
       dayList.forEach((e, i) => {
