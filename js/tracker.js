@@ -111,6 +111,7 @@
   function showSetup() {
     $('setup').hidden = false;
     $('main').hidden = true;
+    $('sample-banner').hidden = true; // 설정 중에는 "내 데이터로 시작하기" 안내가 필요 없으니 숨긴다
 
     // 이미 내 설정이 있으면 그 값을 채워 두고, 예시 데이터라면 빈 칸으로 시작
     const saved = Store.isSample() ? null : Store.getSettings();
@@ -237,6 +238,7 @@
   function showMain() {
     $('setup').hidden = true;
     $('main').hidden = false;
+    $('sample-banner').hidden = !Store.isSample();
     viewCycle = null;
     fillSettingsForm();
     fillReminder();

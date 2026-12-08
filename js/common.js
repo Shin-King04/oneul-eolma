@@ -200,8 +200,11 @@
     if (!banner || !Store.isSample()) return;
     banner.hidden = false;
     banner.innerHTML = `
-      <span>👀 예시 데이터를 보고 있어요.</span>
-      <a href="tracker.html#setup">내 데이터로 시작하기</a>
+      <div class="sample-text">
+        <strong>👀 지금은 예시 데이터를 보고 있어요</strong>
+        <span>둘러봤다면 내 용돈 정보로 시작해 보세요. 예시 데이터는 지워져요.</span>
+      </div>
+      <a class="btn btn-primary sample-cta" href="tracker.html#setup">내 데이터로 시작하기 →</a>
     `;
   }
 
