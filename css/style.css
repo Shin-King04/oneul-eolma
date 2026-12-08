@@ -981,7 +981,7 @@ details.settings[open] summary::after {
   color: var(--over);
 }
 
-/* ---------------- 준비 중 페이지 ---------------- */
+/* ---------------- 안내 카드 (기록이 없을 때 등) ---------------- */
 .coming {
   text-align: center;
   padding: 40px 20px;
