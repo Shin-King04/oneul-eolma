@@ -1098,3 +1098,311 @@ details.settings[open] summary::after {
   color: var(--muted);
   font-size: 0.8rem;
 }
+
+/* ================= 리포트 페이지 (F11, F13) ================= */
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.report-head h1 {
+  margin: 0;
+}
+
+/* 탭: 주기 리포트 / 정산 회고 */
+.tabs {
+  display: inline-flex;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+}
+
+.tabs button {
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--coral);
+  color: #fff;
+}
+
+.tabs button:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.report-cycle-nav {
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+/* 이번 주기의 나 (F13): 가운데 캐릭터 주위에 소품 이모지를 배치 */
+.avatar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(180deg, var(--coral-soft), var(--card) 70%);
+}
+
+.avatar-stage {
+  position: relative;
+  width: 150px;
+  height: 130px;
+  margin: 4px auto 8px;
+}
+
+.avatar-char {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 4.2rem;
+  line-height: 1;
+}
+
+.avatar-prop {
+  position: absolute;
+  font-size: 1.8rem;
+  line-height: 1;
+  animation: avatar-float 3s ease-in-out infinite;
+}
+
+.prop-1 { left: 0; top: 8px; }
+.prop-2 { right: 0; top: 4px; animation-delay: 0.6s; }
+.prop-3 { left: 4px; bottom: 4px; animation-delay: 1.2s; }
+.prop-wallet { right: 4px; bottom: 0; animation-delay: 1.8s; }
+
+@keyframes avatar-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* 움직임을 줄이도록 설정한 사람에게는 애니메이션을 끈다 (접근성) */
+@media (prefers-reduced-motion: reduce) {
+  .avatar-prop { animation: none; }
+}
+
+.avatar-who {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.avatar-title {
+  font-size: 1.7rem;
+  margin: 2px 0 6px;
+  color: var(--coral-dark);
+}
+
+.avatar-desc {
+  margin: 0 0 8px;
+}
+
+.avatar-wallet {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.avatar-wallet.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.avatar-wallet.is-low {
+  background: var(--over-soft);
+  color: var(--over);
+}
+
+/* 요약 */
+.report-total {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.report-sub {
+  margin-top: 12px;
+}
+
+.report-sub .good {
+  color: var(--ok);
+}
+
+.report-sub .bad {
+  color: var(--over);
+}
+
+/* 카테고리별 가로 막대그래프 */
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.92rem;
+  margin-bottom: 4px;
+}
+
+.bar-label small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.bar-track {
+  height: 12px;
+  background: #f4efed;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-track span {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+  border-radius: 999px;
+}
+
+.bar-note {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* 일별 지출 SVG 그래프 */
+.daily-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.daily-svg text {
+  font-size: 10px;
+  fill: var(--muted);
+  font-family: var(--font);
+}
+
+.daily-svg .budget-label {
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.bar-normal { fill: var(--coral); }
+.bar-over { fill: var(--over); }
+.bar-future { fill: #eadfda; }
+
+.budget-line {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 10px 0 6px;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.dot-normal { background: var(--coral); }
+.dot-over { background: var(--over); }
+
+.dash {
+  width: 14px;
+  border-top: 2px dashed var(--text);
+  display: inline-block;
+}
+
+.daily-facts {
+  margin: 6px 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+/* 지난 주기와 비교 */
+.compare-headline {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.compare-headline strong {
+  color: var(--coral-dark);
+}
+
+.sub-head-text {
+  margin: 4px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.change-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.change-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.change-list li:last-child {
+  border-bottom: none;
+}
+
+/* 더 쓴 것 = 빨강 ▲, 덜 쓴 것 = 초록 ▼ (색과 함께 기호·글자로도 표시) */
+.change-list .up {
+  color: var(--over);
+  font-weight: 700;
+}
+
+.change-list .down {
+  color: var(--ok);
+  font-weight: 700;
+}
