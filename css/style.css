@@ -190,6 +190,53 @@ a {
   font-weight: 700;
 }
 
+/* 빈 날 안내 (F19): 상태 색(초록·노랑·빨강)과 겹치지 않게 코랄 테두리로 표시 */
+.missing-banner {
+  background: var(--card);
+  border: 2px solid var(--coral-soft);
+  border-left: 6px solid var(--coral);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.missing-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.missing-text span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.missing-banner .btn-row {
+  flex-wrap: nowrap;
+}
+
+/* 기록 리마인더 안내 목록 */
+.hint-list {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.reminder-status {
+  margin-top: 12px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
 /* ---------------- 버튼 ---------------- */
 .btn {
   display: inline-flex;
@@ -287,6 +334,7 @@ a {
 input[type='number'],
 input[type='text'],
 input[type='date'],
+input[type='time'],
 select {
   width: 100%;
   min-height: 46px;
@@ -911,4 +959,9 @@ details.settings[open] summary::after {
   .toast {
     bottom: 24px;
   }
+}
+
+/* 링크로 특정 카드까지 스크롤할 때 위쪽 고정 헤더에 제목이 가려지지 않게 */
+.card {
+  scroll-margin-top: 80px;
 }

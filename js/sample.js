@@ -46,17 +46,22 @@
       baseBudget: 1000000,
       fixedExpenses: [{ id: Store.newId(), name: '구독 서비스 (AI·OTT)', amount: 50000 }],
       savingsGoal: 100000,
+      startedAt: null, // 아래에서 지난 주기 시작일로 채운다
     };
 
     const current = Budget.getCycle(today, startDay);
     const previous = Budget.prevCycle(current, startDay);
+    settings.startedAt = previous.start;
+    const yesterday = Budget.addDays(today, -1);
 
     const rand = seededRandom(20231213);
     const expenses = [];
     let dayIndex = 0;
     for (let date = previous.start; date <= today; date = Budget.addDays(date, 1)) {
       // 오늘은 점심 한 번만 기록된 상태로 둔다
-      const dayList = date === today ? [{ date, category: 'food', amount: 9000, memo: '점심' }] : makeDayExpenses(date, dayIndex, rand);
+      let dayList = date === today ? [{ date, category: 'food', amount: 9000, memo: '점심' }] : makeDayExpenses(date, dayIndex, rand);
+      // 어제는 기록을 깜빡한 날로 비워 둔다 → 홈에서 "어제 기록이 비어 있어요" 안내(F19)를 바로 볼 수 있다
+      if (date === yesterday) dayList = [];
       dayList.forEach((e, i) => {
         expenses.push({ id: Store.newId() + i, planned: false, createdAt: Date.now(), ...e });
       });

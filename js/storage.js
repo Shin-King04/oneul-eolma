@@ -5,10 +5,12 @@
  * localStorage는 문자열만 저장할 수 있어서 JSON.stringify / JSON.parse로 바꿔 넣고 꺼낸다.
  *
  * 저장 키 (앞에 'oneul.'을 붙여 다른 사이트 데이터와 섞이지 않게 함)
- *   settings : 기본 설정 { startDay, baseBudget, fixedExpenses, savingsGoal, tone, unitName, unitPrice, hourlyWage }
+ *   settings : 기본 설정 { startDay, baseBudget, fixedExpenses, savingsGoal, tone, unitName, unitPrice, hourlyWage,
+ *                         reminderTime, reminderAddedAt, startedAt }
  *   cycles   : 주기별 설정 보관본 { '주기 시작일': { baseBudget, fixedExpenses, savingsGoal, extraIncomes } }
  *   expenses : 지출 목록 [{ id, date, amount, category, memo, planned, createdAt }]
  *   plans    : 계획 지출 목록 (F10, 다음 단계에서 화면 구현)
+ *   noSpendDays : [안 썼어요]로 표시한 무지출 날짜 목록 (F19 빈 날 안내에서 제외)
  *   isSample : 예시 데이터를 보고 있는지 여부
  */
 (function (global) {
@@ -26,6 +28,9 @@
     unitName: '학식 한 끼', // 환산 기준 품목 (PRD F12-1)
     unitPrice: 5000,
     hourlyWage: 10320, // 2026년 최저시급
+    reminderTime: '21:30', // 기록 리마인더 시간 (PRD F19)
+    reminderAddedAt: null, // 캘린더 추가 버튼을 누른 날 (홈 안내를 숨기는 데 사용)
+    startedAt: null, // 처음 설정한 날: 이 날 이전은 빈 날 안내에서 보지 않는다
   };
 
   function load(key, fallback) {
@@ -86,6 +91,16 @@
     },
     savePlans(list) {
       save('plans', list);
+    },
+
+    // ---------- 무지출 날 (F19) ----------
+    getNoSpendDays() {
+      return load('noSpendDays', []);
+    },
+    addNoSpendDay(date) {
+      const list = this.getNoSpendDays();
+      if (!list.includes(date)) list.push(date);
+      save('noSpendDays', list);
     },
 
     // ---------- 주기별 설정 보관본 ----------

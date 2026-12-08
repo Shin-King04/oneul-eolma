@@ -19,6 +19,9 @@
 
     $('welcome').hidden = true;
     $('dashboard').hidden = false;
+    App.renderMissingBanner($('missing-banner'), state);
+    // 아직 캘린더 리마인더를 추가하지 않았다면 빠른 기록 아래에 안내를 보여준다
+    $('reminder-tip').hidden = Boolean(state.settings.reminderAddedAt);
     App.renderTodayCard($('today-card'), state);
     App.renderCycleCard($('cycle-card'), state);
     renderTodayList(state.v.today);

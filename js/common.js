@@ -48,6 +48,11 @@
     const settings = Store.getSettings();
     if (!settings) return null;
     const today = Budget.todayStr();
+    // 리마인더 기능 이전에 만든 설정에는 처음 설정한 날이 없으므로 오늘로 채운다
+    if (!settings.startedAt) {
+      settings.startedAt = today;
+      Store.saveSettings(settings);
+    }
     const cycle = Budget.getCycle(today, settings.startDay);
     const snapshot = Store.getSnapshot(cycle.start, settings);
     const v = Budget.calcToday({
@@ -108,6 +113,43 @@
           : '👍 기간에 맞춰 잘 쓰고 있어요.'
       }</p>
     `;
+  }
+
+  // 빈 날 안내 (F19): 최근 며칠 중 기록이 하나도 없는 날을 하나씩 알려준다
+  //   [기록하기] → 트래커 기록 폼을 그 날짜로 열기 / [안 썼어요] → 무지출 날로 표시
+  function renderMissingBanner(el, state) {
+    const today = state.v.today;
+    const missing = Reminder.findMissingDays({
+      expenses: Store.getExpenses(),
+      noSpendDays: Store.getNoSpendDays(),
+      today,
+      since: state.settings.startedAt,
+    });
+    if (missing.length === 0) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    const date = missing[0];
+    const label = (date === Budget.addDays(today, -1) ? '어제 ' : '') + formatDateKo(date);
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="missing-text">
+        <strong>📝 ${label} 기록이 비어 있어요</strong>
+        <span>깜빡한 지출이 있나요? 안 썼다면 무지출 날로 표시해 주세요.${
+          missing.length > 1 ? ` (최근 3일 중 빈 날 ${missing.length}일)` : ''
+        }</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-small" href="tracker.html?date=${date}">기록하기</a>
+        <button type="button" class="btn btn-light btn-small" data-no-spend="${date}">안 썼어요</button>
+      </div>
+    `;
+    el.querySelector('[data-no-spend]').addEventListener('click', () => {
+      Store.addNoSpendDay(date);
+      toast(`👏 ${formatDateKo(date)}, 무지출 날로 표시했어요`); // 요일에 따라 조사(을/를)가 달라지므로 쉼표로 띄움
+      renderMissingBanner(el, state);
+    });
   }
 
   // 화면 아래에 잠깐 떴다 사라지는 알림
@@ -222,6 +264,7 @@
     getAppState,
     renderTodayCard,
     renderCycleCard,
+    renderMissingBanner,
     renderCategoryChips,
     expenseItemHtml,
     showErrors,

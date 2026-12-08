@@ -97,6 +97,7 @@
 
     <!-- 트래커 본문 -->
     <section id="main" hidden>
+      <div id="missing-banner" class="missing-banner" role="status" hidden></div>
       <div class="two-col">
         <div>
           <div id="today-card" class="card today-card" aria-live="polite"></div>
@@ -133,6 +134,29 @@
               </div>
             </form>
           </section>
+
+          <!-- 기록 리마인더 (PRD F19): 휴대폰 캘린더의 매일 반복 일정으로 알림 -->
+          <details class="card settings" id="reminder">
+            <summary>⏰ 기록 리마인더</summary>
+            <div class="settings-body">
+              <p class="hint">매일 정한 시간에 휴대폰 캘린더가 "오늘 지출 기록하기" 알림을 보내 줘요. 알림은 캘린더가 보내서 이 사이트를 닫아 둬도 와요.</p>
+              <div class="field">
+                <label for="r-time">알림 시간</label>
+                <input type="time" id="r-time" step="60">
+                <p class="error" id="r-time-error"></p>
+              </div>
+              <div class="btn-row">
+                <a class="btn btn-primary btn-small" id="r-google" href="#" target="_blank" rel="noopener">📅 구글 캘린더에 추가</a>
+                <button type="button" class="btn btn-light btn-small" id="r-ics">📥 캘린더 파일 받기</button>
+              </div>
+              <ul class="hint-list">
+                <li><strong>구글 캘린더:</strong> 열린 화면에서 [저장]을 누르면 끝이에요. 알림은 계정의 기본 알림 설정대로 와요.</li>
+                <li><strong>아이폰·갤럭시 기본 캘린더, 아웃룩:</strong> 받은 파일(.ics)을 열고 캘린더에 추가하세요.</li>
+                <li>알림을 끄려면 캘린더에서 이 반복 일정을 삭제하면 돼요.</li>
+              </ul>
+              <p class="hint reminder-status" id="r-status" hidden></p>
+            </div>
+          </details>
 
           <details class="card settings" id="calc-details">
             <summary>🧮 이번 주기 계산 내역</summary>
@@ -224,6 +248,7 @@
   <script src="js/budget.js" defer></script>
   <script src="js/storage.js" defer></script>
   <script src="js/messages.js" defer></script>
+  <script src="js/reminder.js" defer></script>
   <script src="js/common.js" defer></script>
   <script src="js/sample.js" defer></script>
   <script src="js/tracker.js" defer></script>
