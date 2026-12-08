@@ -33,7 +33,6 @@
 | 홈 | `index.html` | 서비스 소개 / 오늘 써도 되는 돈, 주기 진행, 빠른 기록 |
 | 페이스 트래커 | `tracker.html` | 설정 마법사, 지출 기록·목록, 계획 지출, 추가 수입, 리마인더, 설정 |
 | 리포트 | `report.html` | 주기 리포트(카테고리별·일별 그래프, 지난 주기 비교), 소비 습관 아바타, 정산 회고 퀴즈 (회고 퀴즈 제작 중) |
-| 소비 유형 테스트 | `test.html` | 소비 유형 진단과 절약 팁 (제작 중) |
 
 ## 기술 스택
 - HTML5, CSS3, JavaScript (프레임워크·빌드 과정 없음)
@@ -42,7 +41,7 @@
 
 ## 폴더 구조
 ```
-├── index.html / tracker.html / report.html / test.html
+├── index.html / tracker.html / report.html
 ├── css/style.css
 ├── js/
 │   ├── budget.js       # 주기·하루 권장액 계산, 입력 검증 (화면과 분리된 계산 엔진)
