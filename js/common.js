@@ -112,7 +112,21 @@
           ? '🏃 기간보다 돈을 빨리 쓰고 있어요. 페이스를 조금 늦춰 볼까요?'
           : '👍 기간에 맞춰 잘 쓰고 있어요.'
       }</p>
+      ${upcomingPlanHtml(v)}
     `;
+  }
+
+  // 이번 주기에 아직 결제하지 않은 가장 가까운 계획 지출 (F10) — 미리 빼 두었다는 것을 상기시킨다
+  function upcomingPlanHtml(v) {
+    const next = Store.getPlans()
+      .filter((p) => !p.paid && Budget.isInCycle(p.date, v.cycle) && p.date >= v.today)
+      .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+    if (!next) return '';
+    const n = Budget.diffDays(next.date, v.today);
+    return `
+      <p class="upcoming-plan">🗓️ 다가오는 계획: <strong>${escapeHtml(next.name)}</strong>
+        ${formatShort(next.date)} (${n === 0 ? '오늘' : 'D-' + n}) · ${won(next.amount)}
+        <span>예산에서 미리 빼 뒀어요</span></p>`;
   }
 
   // 빈 날 안내 (F19): 최근 며칠 중 기록이 하나도 없는 날을 하나씩 알려준다

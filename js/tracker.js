@@ -4,6 +4,7 @@
  *   - 지출 기록·수정·삭제 (F3, F4)
  *   - 주기별 지출 목록과 카테고리 필터 (F5)
  *   - 예산·설정 변경, 예시 데이터, 전체 초기화 (F1, F8)
+ *   - 계획 지출·추가 수입 패널은 plan-income.js (F9, F10)
  */
 (function () {
   'use strict';
@@ -240,6 +241,7 @@
     fillSettingsForm();
     fillReminder();
     resetExpenseForm();
+    PlanIncome.resetForms();
     renderAll();
   }
 
@@ -247,6 +249,7 @@
     const state = App.getAppState();
     App.renderMissingBanner($('missing-banner'), state);
     App.renderTodayCard($('today-card'), state);
+    PlanIncome.render();
     renderCalc(state);
     if (!viewCycle) viewCycle = state.v.cycle;
     renderList(state);
@@ -369,6 +372,11 @@
     if (index >= 0) {
       list[index] = { ...list[index], ...data };
       message = '수정했어요';
+      // 계획 지출의 결제 기록이면 계획 금액·날짜도 같이 맞춘다 (실제 결제 금액이 달랐던 경우)
+      if (list[index].planId) {
+        Store.syncPlanFromExpense(list[index]);
+        message = '수정했어요. 계획 지출 금액에도 반영했어요';
+      }
     } else {
       list.push({ id: Store.newId(), ...data, planned: false, createdAt: Date.now() });
       message = '기록했어요';
@@ -407,10 +415,12 @@
     if (!expense) return;
     const c = Budget.findCategory(expense.category);
     const ok = confirm(
-      `이 지출을 삭제할까요?\n\n${App.formatDateKo(expense.date)} · ${expense.memo || c.name} · ${App.won(expense.amount)}`
+      `이 지출을 삭제할까요?\n\n${App.formatDateKo(expense.date)} · ${expense.memo || c.name} · ${App.won(expense.amount)}` +
+        (expense.planId ? '\n\n계획 지출의 결제 기록이에요. 삭제하면 계획은 결제 전으로 돌아가요.' : '')
     );
     if (!ok) return;
     Store.saveExpenses(list.filter((e) => e.id !== id));
+    Store.detachPlanFromExpense(expense);
     if (editingId === id) resetExpenseForm();
     renderAll();
     App.toast('삭제했어요');
@@ -488,6 +498,7 @@
 
     viewCycle = null; // 시작일이 바뀌었을 수 있으니 이번 주기로 다시 맞춘다
     renderAll();
+    PlanIncome.resetForms(); // 주기가 바뀌었으면 날짜 범위도 바뀐다
     App.toast(old.startDay !== startDay ? `돈 받는 날을 매달 ${startDay}일로 바꿨어요` : '설정을 저장했어요');
   }
 
@@ -643,6 +654,8 @@
       location.hash = 'setup'; // hashchange → showSetup()
       window.scrollTo(0, 0);
     });
+    PlanIncome.init({ onChange: renderAll });
+
     $('r-time').addEventListener('change', onReminderTimeChange);
     $('r-google').addEventListener('click', onGoogleClick);
     $('r-ics').addEventListener('click', onIcsClick);

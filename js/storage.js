@@ -8,8 +8,10 @@
  *   settings : 기본 설정 { startDay, baseBudget, fixedExpenses, savingsGoal, tone, unitName, unitPrice, hourlyWage,
  *                         reminderTime, reminderAddedAt, startedAt }
  *   cycles   : 주기별 설정 보관본 { '주기 시작일': { baseBudget, fixedExpenses, savingsGoal, extraIncomes } }
- *   expenses : 지출 목록 [{ id, date, amount, category, memo, planned, createdAt }]
- *   plans    : 계획 지출 목록 (F10, 다음 단계에서 화면 구현)
+ *              extraIncomes: 추가 수입 [{ id, name, amount, date }] (F9)
+ *   expenses : 지출 목록 [{ id, date, amount, category, memo, planned, planId, createdAt }]
+ *              (planned·planId: 계획 지출을 [결제 완료]해서 만든 기록)
+ *   plans    : 계획 지출 목록 [{ id, name, amount, category, date, paid, paidDate, expenseId }] (F10)
  *   noSpendDays : [안 썼어요]로 표시한 무지출 날짜 목록 (F19 빈 날 안내에서 제외)
  *   isSample : 예시 데이터를 보고 있는지 여부
  */
@@ -91,6 +93,85 @@
     },
     savePlans(list) {
       save('plans', list);
+    },
+
+    // ---------- 추가 수입 (F9): 그 주기 보관본에 저장한다 ----------
+    addExtraIncome(cycleStart, settings, income) {
+      this.getSnapshot(cycleStart, settings); // 보관본이 아직 없으면 만든다
+      const cycles = this.getCycles();
+      const snap = cycles[cycleStart];
+      snap.extraIncomes = [...(snap.extraIncomes || []), { id: this.newId(), ...income }];
+      this.saveCycles(cycles);
+    },
+    removeExtraIncome(cycleStart, id) {
+      const cycles = this.getCycles();
+      const snap = cycles[cycleStart];
+      if (!snap) return;
+      snap.extraIncomes = (snap.extraIncomes || []).filter((i) => i.id !== id);
+      this.saveCycles(cycles);
+    },
+
+    // ---------- 계획 지출 결제 (F10) ----------
+    // [결제 완료]: "계획 지출" 표시가 붙은 지출 기록을 만들고 계획과 서로 연결한다.
+    // 이 기록은 처음부터 예산에서 빼 둔 돈이라 계산 엔진이 변동지출에서 제외한다 (두 번 빼지 않기)
+    payPlan(planId, date) {
+      const plans = this.getPlans();
+      const plan = plans.find((p) => p.id === planId);
+      if (!plan || plan.paid) return null;
+      const expense = {
+        id: this.newId(),
+        date,
+        amount: plan.amount,
+        category: plan.category,
+        memo: plan.name,
+        planned: true,
+        planId: plan.id,
+        createdAt: Date.now(),
+      };
+      this.saveExpenses([...this.getExpenses(), expense]);
+      Object.assign(plan, { paid: true, paidDate: date, expenseId: expense.id });
+      this.savePlans(plans);
+      return expense;
+    },
+
+    // [되돌리기]: 연결된 지출 기록을 지우고 결제 전으로 돌린다
+    unpayPlan(planId) {
+      const plans = this.getPlans();
+      const plan = plans.find((p) => p.id === planId);
+      if (!plan) return;
+      this.saveExpenses(this.getExpenses().filter((e) => e.planId !== planId));
+      plan.paid = false;
+      delete plan.paidDate;
+      delete plan.expenseId;
+      this.savePlans(plans);
+    },
+
+    // 계획 삭제: 결제한 계획이면 연결된 지출 기록도 같이 지운다
+    deletePlan(planId) {
+      this.saveExpenses(this.getExpenses().filter((e) => e.planId !== planId));
+      this.savePlans(this.getPlans().filter((p) => p.id !== planId));
+    },
+
+    // 계획 지출 기록을 지출 목록에서 수정하면(실제 결제 금액이 달랐던 경우 등) 계획에도 반영한다
+    syncPlanFromExpense(expense) {
+      if (!expense.planId) return;
+      const plans = this.getPlans();
+      const plan = plans.find((p) => p.id === expense.planId);
+      if (!plan) return;
+      Object.assign(plan, { amount: expense.amount, category: expense.category, paidDate: expense.date });
+      this.savePlans(plans);
+    },
+
+    // 계획 지출 기록을 지출 목록에서 지우면 계획은 결제 전으로 돌아간다
+    detachPlanFromExpense(expense) {
+      if (!expense.planId) return;
+      const plans = this.getPlans();
+      const plan = plans.find((p) => p.id === expense.planId);
+      if (!plan) return;
+      plan.paid = false;
+      delete plan.paidDate;
+      delete plan.expenseId;
+      this.savePlans(plans);
     },
 
     // ---------- 무지출 날 (F19) ----------
@@ -177,4 +258,6 @@
   };
 
   global.Store = Store;
-})(window);
+  // Node.js 테스트에서 require로 불러올 수 있게 한다 (테스트에서는 가짜 localStorage를 넣어 사용)
+  if (typeof module !== 'undefined' && module.exports) module.exports = Store;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,8 @@
  * 오늘얼마 — 예시 데이터 (sample.js, PRD F8)
  *
  * 채점자나 처음 온 사람이 한 달을 기다리지 않고 모든 기능을 바로 볼 수 있게
- * 대학생 두 주기 분량(지난 주기 전체 + 이번 주기 오늘까지)의 지출을 만들어 넣는다.
+ * 대학생 두 주기 분량(지난 주기 전체 + 이번 주기 오늘까지)의 지출과
+ * 계획 지출(결제 완료·곧 결제·다음 주기), 추가 수입을 만들어 넣는다.
  * 난수는 시드를 고정해서, 누를 때마다 같은 모양의 데이터가 나오게 했다.
  */
 (function (global) {
@@ -75,10 +76,30 @@
       extraIncomes: [],
     };
 
+    // 이번 주기의 계획 지출(F10)과 추가 수입(F9)
+    const minDate = (a, b) => (a < b ? a : b);
+    const plans = [
+      // 이미 결제한 계획: "계획 지출" 표시가 붙은 지출 기록과 연결된다
+      { id: Store.newId() + 'p1', name: 'KTX 왕복 예매', amount: 59800, category: 'transport', date: Budget.addDays(current.start, 5), paid: true, paidDate: Budget.addDays(current.start, 3) },
+      // 곧 결제할 계획: 홈의 "다가오는 계획"에 보인다
+      { id: Store.newId() + 'p2', name: '친구 생일 선물', amount: 40000, category: 'shopping', date: minDate(Budget.addDays(today, 3), current.end), paid: false },
+      // 다음 주기 계획: 그 주기가 되면 예산에서 빠진다
+      { id: Store.newId() + 'p3', name: '부산 여행 숙소', amount: 200000, category: 'leisure', date: Budget.addDays(current.nextStart, 5), paid: false },
+    ];
+    const paid = plans[0];
+    paid.expenseId = Store.newId() + 'pe';
+    expenses.push({ id: paid.expenseId, date: paid.paidDate, amount: paid.amount, category: paid.category, memo: paid.name, planned: true, planId: paid.id, createdAt: Date.now() });
+
+    const currentSnapshot = {
+      ...snapshot,
+      extraIncomes: [{ id: Store.newId() + 'i1', name: '알바 추가 근무', amount: 50000, date: minDate(Budget.addDays(current.start, 10), today) }],
+    };
+
     Store.clearAll();
     Store.saveSettings(settings);
     Store.saveExpenses(expenses);
-    Store.saveCycles({ [previous.start]: { ...snapshot }, [current.start]: { ...snapshot } });
+    Store.savePlans(plans);
+    Store.saveCycles({ [previous.start]: { ...snapshot }, [current.start]: currentSnapshot });
     Store.setSample(true);
   }
 

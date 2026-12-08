@@ -135,6 +135,71 @@
             </form>
           </section>
 
+          <!-- 계획 지출 (PRD F10): 큰 지출을 미리 등록해 처음부터 예산에서 빼 둔다 -->
+          <details class="card settings" id="plan-section">
+            <summary>🗓️ 계획 지출 <span class="summary-meta" id="plan-meta"></span></summary>
+            <div class="settings-body">
+              <p class="hint">여행 예약, 선물처럼 미리 알고 있는 큰 지출을 등록하면 처음부터 예산에서 빼 두고 하루 권장액을 계산해요. 실제로 결제한 날 [결제 완료]를 누르면 지출 기록으로 넘어가요.</p>
+              <div id="plan-list"></div>
+              <form id="plan-form" class="sub-form" novalidate>
+                <h3>계획 추가하기</h3>
+                <div class="field">
+                  <label for="p-name">무엇에 쓸 돈인가요?</label>
+                  <input type="text" id="p-name" maxlength="20" placeholder="예: 부산 여행 숙소·KTX">
+                  <p class="error" id="p-name-error"></p>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="p-amount">금액</label>
+                    <div class="money-input"><input type="number" id="p-amount" inputmode="numeric" min="1" step="1" placeholder="250000"></div>
+                    <p class="error" id="p-amount-error"></p>
+                  </div>
+                  <div class="field">
+                    <label for="p-date">결제 예정일</label>
+                    <input type="date" id="p-date">
+                    <p class="error" id="p-date-error"></p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="p-category">카테고리</label>
+                  <select id="p-category"></select>
+                  <p class="error" id="p-category-error"></p>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">계획 추가</button>
+              </form>
+            </div>
+          </details>
+
+          <!-- 추가 수입 (PRD F9): 주기 중간에 생긴 수입을 더한다 -->
+          <details class="card settings" id="income-section">
+            <summary>💵 추가 수입 <span class="summary-meta" id="income-meta"></span></summary>
+            <div class="settings-body">
+              <p class="hint">주기 중간에 생긴 수입(알바비, 용돈 등)을 더하면 남은 날의 하루 권장액이 바로 늘어나요. 이번 주기에만 반영돼요.</p>
+              <div id="income-list"></div>
+              <form id="income-form" class="sub-form" novalidate>
+                <h3>수입 더하기</h3>
+                <div class="field">
+                  <label for="i-name">어떤 돈인가요? <span class="optional">(선택)</span></label>
+                  <input type="text" id="i-name" maxlength="20" placeholder="예: 알바 추가 근무">
+                  <p class="error" id="i-name-error"></p>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="i-amount">금액</label>
+                    <div class="money-input"><input type="number" id="i-amount" inputmode="numeric" min="1" step="1" placeholder="100000"></div>
+                    <p class="error" id="i-amount-error"></p>
+                  </div>
+                  <div class="field">
+                    <label for="i-date">받은 날</label>
+                    <input type="date" id="i-date">
+                    <p class="error" id="i-date-error"></p>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">수입 더하기</button>
+              </form>
+            </div>
+          </details>
+
           <!-- 기록 리마인더 (PRD F19): 휴대폰 캘린더의 매일 반복 일정으로 알림 -->
           <details class="card settings" id="reminder">
             <summary>⏰ 기록 리마인더</summary>
@@ -251,6 +316,7 @@
   <script src="js/reminder.js" defer></script>
   <script src="js/common.js" defer></script>
   <script src="js/sample.js" defer></script>
+  <script src="js/plan-income.js" defer></script>
   <script src="js/tracker.js" defer></script>
 </body>
 </html>

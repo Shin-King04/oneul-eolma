@@ -739,6 +739,93 @@ select.has-error {
   margin-left: 4px;
 }
 
+/* ---------------- 계획 지출·추가 수입 (F9, F10) ---------------- */
+/* 좁은 화면에서도 버튼이 잘리지 않게: 1줄 = 아이콘·이름·금액, 2줄 = 버튼 */
+.plan-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid #f7f0ed;
+}
+
+.plan-item.paid .expense-memo,
+.plan-item.paid .expense-amount {
+  color: var(--muted);
+}
+
+.plan-status {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.plan-status.is-paid {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.plan-status.is-late {
+  color: var(--caution-text);
+  font-weight: 600;
+}
+
+.plan-actions {
+  grid-column: 2 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.plan-actions .btn-small {
+  min-height: 36px;
+}
+
+.expense-amount.income {
+  color: var(--ok);
+}
+
+.sub-head {
+  margin: 14px 0 2px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.sub-head span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-left: 6px;
+}
+
+.sub-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.sub-form h3 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+
+/* 금액·날짜처럼 짧은 입력칸 두 개를 나란히 */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+
+/* 접힌 패널 제목 옆에 요약(건수·합계)을 작게 보여준다 */
+.summary-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--coral-dark);
+  margin-left: 6px;
+}
+
 /* ---------------- 설정 마법사 ---------------- */
 .wizard-steps {
   display: flex;
@@ -964,4 +1051,19 @@ details.settings[open] summary::after {
 /* 링크로 특정 카드까지 스크롤할 때 위쪽 고정 헤더에 제목이 가려지지 않게 */
 .card {
   scroll-margin-top: 80px;
+}
+
+/* 홈 주기 카드의 다가오는 계획 지출 안내 (F10) */
+.upcoming-plan {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.upcoming-plan span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
 }

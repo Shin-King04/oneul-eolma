@@ -140,6 +140,13 @@
     return Math.floor(value / 10) * 10;
   }
 
+  // 계획 지출이 어느 주기에 속하는지 정하는 날짜 (PRD F10)
+  //   결제 전: 계획한 날 / 결제 후: 실제로 결제한 날
+  //   예) 다음 주기 여행을 이번 주기에 미리 결제하면, 돈이 실제로 나간 이번 주기에서 뺀다
+  function planDate(plan) {
+    return plan.paid && plan.paidDate ? plan.paidDate : plan.date;
+  }
+
   // ---------------------------------------------------------------
   // 오늘 권장액 계산 (PRD 7장 핵심 계산 규칙)
   //
@@ -176,8 +183,8 @@
     const extraIncome = sumAmount(snapshot.extraIncomes || []);
     const fixedTotal = sumAmount(snapshot.fixedExpenses || []);
     const savingsGoal = Number(snapshot.savingsGoal) || 0;
-    // 계획 지출은 결제 여부와 관계없이 처음부터 뺀다
-    const plannedTotal = sumAmount(plans.filter((p) => isInCycle(p.date, cycle)));
+    // 계획 지출은 결제 여부와 관계없이 처음부터 뺀다 (결제했다면 결제한 날의 주기에서 뺀다)
+    const plannedTotal = sumAmount(plans.filter((p) => isInCycle(planDate(p), cycle)));
 
     const available = (Number(snapshot.baseBudget) || 0) + extraIncome - fixedTotal - savingsGoal - plannedTotal;
 
@@ -278,6 +285,50 @@
     return { ok: Object.keys(errors).length === 0, errors };
   }
 
+  // 계획 지출 (F10): 이름·금액·카테고리·날짜
+  //   날짜는 이번 주기 첫날부터 1년 뒤까지. 지난 주기 날짜는 이미 쓴 돈이므로 지출로 기록하게 한다
+  function validatePlan(data, today, cycleStart) {
+    const errors = {};
+    const name = (data.name || '').trim();
+    if (name === '') errors.name = '무엇에 쓸 돈인지 적어 주세요.';
+    else if (name.length > 20) errors.name = '이름은 20자 이내로 적어 주세요.';
+
+    const amountError = checkMoney(data.amount);
+    if (amountError) errors.amount = amountError;
+
+    if (!CATEGORIES.some((c) => c.id === data.category)) errors.category = '카테고리를 골라 주세요.';
+
+    if (!data.date) errors.date = '결제 예정일을 골라 주세요.';
+    else if (!isValidDateStr(data.date)) errors.date = '날짜를 확인해 주세요.';
+    else if (data.date < cycleStart) errors.date = '지난 주기 날짜예요. 이미 쓴 돈은 지출로 기록해 주세요.';
+    else if (data.date > addDays(today, 365)) errors.date = '1년 이내의 날짜만 계획할 수 있어요.';
+
+    return { ok: Object.keys(errors).length === 0, errors };
+  }
+
+  // 추가 수입 (F9): 이름(선택)·금액·날짜
+  //   날짜는 minDate(이번 주기 첫날, 주기 중간에 시작했다면 설정한 날)부터 오늘까지
+  //   → 설정 전에 받은 돈은 "지금 남아 있는 돈"에 이미 들어 있으므로 두 번 더하지 않는다
+  function validateIncome(data, today, minDate, fromOpening) {
+    const errors = {};
+    if ((data.name || '').trim().length > 20) errors.name = '이름은 20자 이내로 적어 주세요.';
+
+    const amountError = checkMoney(data.amount, { label: '수입 금액' });
+    if (amountError) errors.amount = amountError;
+
+    if (!isValidDateStr(data.date)) errors.date = '날짜를 확인해 주세요.';
+    else if (data.date > today) errors.date = '미래 날짜는 넣을 수 없어요. 돈을 받은 날 더해 주세요.';
+    else if (data.date < minDate) {
+      const d = parseDate(minDate);
+      const label = `${d.getMonth() + 1}월 ${d.getDate()}일`;
+      errors.date = fromOpening
+        ? `처음 설정한 ${label}부터 넣을 수 있어요. 그 전에 받은 돈은 설정 때 적은 남은 돈에 이미 들어 있어요.`
+        : `이번 주기(${label}부터) 날짜만 넣을 수 있어요.`;
+    }
+
+    return { ok: Object.keys(errors).length === 0, errors };
+  }
+
   // 주기 중간에 시작할 때 받는 "지금 남아 있는 돈": 0원 이상, 기본 예산 이하
   function validateOpeningBalance(value, baseBudget) {
     const error = checkMoney(value, { min: 0, label: '지금 남아 있는 돈' });
@@ -309,11 +360,15 @@
     isInCycle,
     sumAmount,
     floor10,
+    planDate,
     calcToday,
+    josa,
     checkMoney,
     validateExpense,
     validateOpeningBalance,
     validateStartDay,
+    validatePlan,
+    validateIncome,
   };
 
   global.Budget = Budget;
