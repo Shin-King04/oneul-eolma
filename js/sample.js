@@ -119,7 +119,7 @@
       cycle: previous,
       expenses,
       lastDay: previous.end,
-      dailyBudget: Math.floor(available / previous.totalDays),
+      dailyBudget: Budget.floor10(available / previous.totalDays), // 리포트(report-calc.js)와 같은 10원 단위 내림
     });
     const answers = {};
     const order = [{ verdict: 'need' }, { verdict: 'unsure' }, { verdict: 'waste', reason: 'impulse' }];
