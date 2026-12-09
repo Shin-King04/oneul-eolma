@@ -13,7 +13,7 @@
  *              (planned·planId: 계획 지출을 [결제 완료]해서 만든 기록)
  *   plans    : 계획 지출 목록 [{ id, name, amount, category, date, paid, paidDate, expenseId }] (F10)
  *   noSpendDays : [안 썼어요]로 표시한 무지출 날짜 목록 (F19 빈 날 안내에서 제외)
- *   reflections : 주기별 정산 회고 결과 { '주기 시작일': { cycleStart, cycleEnd, partial, savedAt, questions, answers, result, pledge } } (F12)
+ *   reflections : 주기별 정산 회고 결과 { '주기 시작일': { cycleStart, cycleEnd, partial, lastDay, savedAt, questions, answers, result, pledge } } (F12)
  *   isSample : 예시 데이터를 보고 있는지 여부
  */
 (function (global) {
