@@ -1,80 +1,83 @@
-# 💰 오늘얼마 — 대학생 용돈 코치
+# 💰 Oneul-eolma (오늘얼마) — Allowance Coach for College Students
 
-> 돈 받는 날을 기준으로 **"오늘 얼마까지 써도 되는지"**를 매일 알려주는 웹 서비스
+> A web service that tells you every day **"how much you can spend today"**, based on your own payday.
 
-- **배포 주소:** https://oneul-eolma-pink.vercel.app
-- **PRD:** [docs/PRD.md](docs/PRD.md)
-- 만든 사람: 신동현 (20230613) · KENTECH AI 프로그래밍 Assignment 3
+- **Deployment URL:** https://oneul-eolma-pink.vercel.app
+- **PRD:** [docs/PRD.md](docs/PRD.md) (Korean original: [docs/PRD-ko.md](docs/PRD-ko.md))
+- **AI development report:** [docs/AI-Report.md](docs/AI-Report.md)
+- Author: Donghyun Shin (신동현, 20230613) · KENTECH Introduction to AI Programming, Assignment 3
 
-## 프로젝트 소개
-대학생은 생활지원비·알바비·용돈을 한 번에 받고, 받은 직후 많이 쓰다가 다음 돈 받는 날 직전에 돈이 모자라는 경우가 많습니다. 기존 가계부 앱은 "얼마 썼는지"만 기록하고, **오늘 얼마까지 써도 되는지**는 알려주지 않습니다.
+The website is in Korean because its users are Korean college students.
 
-오늘얼마는 사용자가 정한 **돈 받는 날(예: 매달 21일)**을 기준으로 한 주기를 잡고, 고정지출과 저축할 돈을 먼저 뺀 뒤 남은 돈을 남은 날짜로 나눠 **하루 권장액**을 알려줍니다. 지출을 기록할 때마다 오늘 남은 돈과 상태(여유·주의·초과)가 바로 바뀝니다.
+## Project Overview
+Many college students receive their living allowance, part-time pay, or pocket money all at once. They often spend a lot right after payday and run short just before the next one. Existing budgeting apps only record "how much you spent"; they do not tell you **how much you can still spend today**.
 
-## 주요 기능
-| 기능 | 설명 |
+Oneul-eolma sets up a cycle based on the **payday you choose (for example, the 21st of every month)**, sets aside fixed expenses and savings first, and divides the remaining money by the remaining days to give a **daily allowance**. Every time you record an expense, the money left for today and the status (OK / Caution / Over) change immediately.
+
+## Main Features
+| Feature | Description |
 |---|---|
-| 3단계 설정 마법사 | 돈 받는 날, 기본 예산, 고정지출·저축 목표. 주기 중간에 시작하면 지금 남아 있는 돈까지 반영 |
-| 오늘 써도 되는 돈 | 하루 권장액, 오늘 남은 돈, 상태 표시, 코치 한마디 (말투 선택 가능) |
-| 10초 기록 | 홈에서 금액과 카테고리만 눌러 기록. 트래커에서는 메모·날짜까지 기록·수정·삭제 |
-| 지출 목록 | 주기별·날짜별 목록, 카테고리 필터와 합계 |
-| 계획 지출 | 여행 예약처럼 큰 지출을 미리 등록해 처음부터 예산에서 빼 두고, 결제한 날 [결제 완료] |
-| 추가 수입 | 주기 중간에 생긴 알바비 등을 더하면 권장액에 바로 반영 |
-| 주기 리포트 | 카테고리별 막대그래프, 하루 예산 기준선이 있는 일별 그래프, 지난 주기 같은 기간과 비교 |
-| 정산 회고 퀴즈 | 큰 지출과 하루 예산을 크게 넘긴 날에 "꼭 필요한 지출이었나요?"로 답하면 아까운 지출을 "학식 몇 끼·알바 몇 시간"으로 보여주고, 다음 주기 다짐을 홈에 띄워 줌 |
-| 소비 습관 아바타 | 지난 주기보다 늘어난 소비 습관은 소품과 칭호로, 예산 페이스는 표정(😎 🙂 😅 🥲)으로 보여주는 "이번 주기의 나" (예: 😅 카페 단골) |
-| 기록 리마인더 | 매일 정한 시간에 "오늘 지출 기록하기" 알림을 휴대폰 캘린더에 추가, 기록이 빈 날 안내 |
-| 예시 데이터 | 버튼 하나로 두 주기 분량의 예시 데이터를 채워 모든 기능을 바로 체험 |
+| 3-step setup wizard | Payday, base budget, fixed expenses and savings goal. Starting mid-cycle also takes the money you have left now into account |
+| Today's allowance | Daily allowance, money left for today, status, and a short coach message (coach tone can be chosen) |
+| 10-second recording | Record from Home with just an amount and a category. The Tracker also records a memo and date, and supports editing and deleting |
+| Expense list | List by cycle and by date, with a category filter and totals |
+| Planned expenses | Register large costs such as a travel booking in advance so they are set aside from the start, then mark them [결제 완료] ("Paid") on the day you pay |
+| Extra income | Add money received mid-cycle, such as part-time pay, and the allowance updates right away |
+| Cycle report | Bar chart by category, daily chart with a daily-budget line, and comparison with the same period of the previous cycle |
+| Reflection quiz | Answer "Was this spending really necessary?" for large expenses and days well over the daily budget; regrettable spending is converted into "N cafeteria meals / N hours of part-time work", and your pledge for the next cycle appears on Home |
+| Spending-habit avatar | "Me this cycle": the spending habit that grew since the last cycle is shown as a prop and title, and the budget pace as a face (😎 🙂 😅 🥲) (e.g. 😅 카페 단골, "café regular") |
+| Recording reminder | Add a daily "record today's spending" alert at a time you choose to your phone calendar; days with no records are pointed out |
+| Sample data | Fill in two cycles of sample data with one button to try every feature right away |
 
-모든 데이터는 브라우저의 localStorage에만 저장되고 서버로 보내지 않습니다.
+All data is stored only in the browser's localStorage and is never sent to a server.
 
-## 페이지 구성
-| 페이지 | 파일 | 내용 |
+## Pages
+| Page | File | Contents |
 |---|---|---|
-| 홈 | `index.html` | 서비스 소개 / 오늘 써도 되는 돈, 주기 진행, 빠른 기록 |
-| 페이스 트래커 | `tracker.html` | 설정 마법사, 지출 기록·목록, 계획 지출, 추가 수입, 리마인더, 설정 |
-| 리포트 | `report.html` | 주기 리포트(카테고리별·일별 그래프, 지난 주기 비교), 소비 습관 아바타, 정산 회고 퀴즈와 지난 회고 기록 |
+| Home | `index.html` | Service introduction / today's allowance, cycle progress, Quick Record |
+| Pace Tracker | `tracker.html` | Setup wizard, expense recording and list, planned expenses, extra income, reminder, settings |
+| Report | `report.html` | Cycle report (category and daily charts, comparison with the previous cycle), spending-habit avatar, reflection quiz and past reflections |
 
-## 기술 스택
-- HTML5, CSS3, JavaScript (프레임워크·빌드 과정 없음)
-- 브라우저 localStorage
-- 배포: GitHub → Vercel (정적 사이트)
+## Tech Stack
+- HTML5, CSS3, JavaScript (no framework, no build step)
+- Browser localStorage
+- Deployment: GitHub → Vercel (static site)
 
-## 폴더 구조
+## Folder Structure
 ```
 ├── index.html / tracker.html / report.html
 ├── css/style.css
 ├── js/
-│   ├── budget.js       # 주기·하루 권장액 계산, 입력 검증 (화면과 분리된 계산 엔진)
-│   ├── storage.js      # localStorage 읽기·쓰기
-│   ├── reminder.js     # 캘린더 리마인더 파일·빈 날 찾기
-│   ├── report-calc.js  # 주기 리포트·아바타 계산
-│   ├── reflection.js   # 정산 회고 문제 만들기·결과 계산
-│   ├── messages.js     # 말투별 코치 문장
-│   ├── common.js       # 공통 화면 (카드, 내비게이션, 알림)
-│   ├── sample.js       # 예시 데이터
-│   ├── home.js / tracker.js / plan-income.js / report.js / reflect-ui.js
-├── tests/              # Node.js 테스트
-└── docs/               # PRD, 기획 결정 기록, AI 리포트 재료
+│   ├── budget.js       # cycle and daily allowance calculation, input validation (calculation engine separated from the screen)
+│   ├── storage.js      # localStorage read/write
+│   ├── reminder.js     # calendar reminder file, finding empty days
+│   ├── report-calc.js  # cycle report and avatar calculation
+│   ├── reflection.js   # reflection quiz questions and results
+│   ├── messages.js     # coach sentences for each tone
+│   ├── common.js       # shared screen parts (card, navigation, notifications)
+│   ├── sample.js       # sample data
+│   └── home.js / tracker.js / plan-income.js / report.js / reflect-ui.js
+├── tests/              # Node.js tests
+└── docs/               # PRD (English; Korean original), AI development report, planning notes (Korean)
 ```
 
-## 로컬에서 실행하기
-설치나 빌드가 필요 없습니다.
+## How to Run Locally
+No installation or build is needed.
 
-1. 저장소를 내려받습니다.
+1. Clone the repository.
    ```bash
    git clone https://github.com/Shin-King04/oneul-eolma.git
    cd oneul-eolma
    ```
-2. `index.html`을 브라우저로 열거나, 간단한 로컬 서버를 실행합니다.
+2. Open `index.html` in a browser, or run a simple local server.
    ```bash
    python -m http.server 5500
    ```
-   그다음 브라우저에서 `http://localhost:5500`에 접속합니다.
-3. 첫 화면에서 **[예시 데이터로 둘러보기]**를 누르면 모든 기능을 바로 볼 수 있습니다.
+   Then open `http://localhost:5500` in the browser.
+3. On the first screen, click **[예시 데이터로 둘러보기]** ("Explore with sample data") to see every feature right away.
 
-## 테스트 실행
-계산 엔진, 리마인더, 계획 지출·추가 수입, 리포트·아바타, 정산 회고 로직을 Node.js 기본 테스트 도구로 검증합니다 (Node 20 이상, 설치할 패키지 없음).
+## Running Tests
+The calculation engine, reminder, planned expenses and extra income, report and avatar, and reflection quiz logic are checked with Node.js's built-in test runner (Node 20 or later, no packages to install).
 ```bash
 node --test tests/
 ```

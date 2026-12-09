@@ -1,317 +1,319 @@
-# 오늘얼마 — Product Requirements Document (PRD)
+# Oneul-eolma (오늘얼마) — Product Requirements Document (PRD)
 
-| 항목 | 내용 |
+| Item | Details |
 |---|---|
-| 서비스명 | 오늘얼마 |
-| 작성자 | 신동현 / 20230613 |
-| 과목 | Introduction to AI Programming — Assignment 3 |
+| Service name | Oneul-eolma (오늘얼마, "How much today?") |
+| Author | Donghyun Shin (신동현) / 20230613 |
+| Course | Introduction to AI Programming — Assignment 3 |
+
+> The website itself is in Korean because its users are Korean college students. Korean screen text is quoted as it appears on the site, with an English translation.
 
 ---
 
-## 1. Product Overview (제품 개요)
+## 1. Product Overview
 
-**내가 돈 받는 날을 기준으로 "오늘 써도 되는 돈"을 매일 알려주고, 어디에 왜 많이 썼는지 돌아보게 해 주는 대학생 용돈 코치 웹 서비스**
+**An allowance-coach web service for college students that tells them every day "how much they can spend today", based on their own payday, and helps them look back on where and why they spent the most.**
 
-### 문제
-대학생은 생활지원비, 용돈, 알바비처럼 **정해진 날에 한 달 치 돈을 한꺼번에** 받는 경우가 많다. 받은 직후에는 여유가 있다고 느껴 배달, 외식, 여가에 쉽게 쓰고, 여행 예약처럼 큰돈이 한 번에 나가기도 한다. 그러다 다음 지급일 1~2주 전에 돈이 거의 남지 않은 것을 보고 후회한다.
+### Problem
+Many college students receive **a whole month's money at once on a fixed day**, such as a school living allowance, pocket money, or part-time pay. Right after payday they feel well off and spend freely on delivery food, eating out, and leisure, and large costs such as a travel booking can go out all at once. Then, one or two weeks before the next payday, they find almost nothing left and regret it.
 
-기존 가계부 앱은 이 문제를 잘 돕지 못한다.
-- 얼마 썼는지는 보여주지만 **오늘 얼마까지 써도 되는지**는 알려주지 않는다.
-- 달력의 1일을 기준으로 해서 21일, 10일처럼 **사람마다 다른 지급일**에 맞지 않는다.
-- 입력할 항목이 많아 **며칠 쓰다 그만두게** 된다.
-- 그 지출이 꼭 필요했는지 **돌아볼 수단**이 없다.
+Existing budgeting apps do not help much with this problem.
+- They show how much you have spent, but not **how much you can still spend today**.
+- They are based on the 1st of the month, so they do not fit **paydays that differ from person to person**, such as the 21st or the 10th.
+- They ask for many inputs, so people **give up after a few days**.
+- They give **no way to look back** on whether a purchase was really necessary.
 
-### 해결 방법
-1. 사용자가 정한 **돈 받는 날**부터 다음 돈 받는 날 전날까지를 한 주기로 본다.
-2. 예산에서 고정지출, 저축 목표, 계획된 큰 지출을 **먼저 빼고**, 남은 돈을 남은 날짜로 나눠 **오늘 써도 되는 돈**을 알려준다.
-3. 지출은 **금액과 카테고리만으로 빠르게** 기록하고, 기록하면 남은 돈과 상태(여유·주의·초과)가 바로 바뀐다.
-4. **리포트와 정산 회고 퀴즈**로 어디에 왜 많이 썼는지 돌아보고 다음 주기 다짐을 남긴다.
-5. 로그인과 서버 없이 모든 데이터는 **내 브라우저에만** 저장한다.
-
----
-
-## 2. Target Users (대상 사용자)
-
-**주 대상:** 정해진 날에 생활비를 받아 한 달을 스스로 관리해야 하는 대학생. 특히 돈을 받은 직후 많이 쓰고 주기 끝에 부족해지는 패턴을 고치고 싶은 사람.
-
-### 페르소나 ① 한결 (21세, KENTECH 2학년, 기숙사)
-| 항목 | 내용 |
-|---|---|
-| 수입·고정지출 | 매달 21일 생활지원비 50만 원 + 학부연구생 급여 50만 원 = 100만 원 / 구독 서비스(AI·OTT) 약 5만 원 |
-| 불편함 | 배달·외식·여가에 별생각 없이 쓰다 보면 다음 지급일 1주 전쯤 10만 원만 남는다. 여행을 예약하면 큰돈이 한 번에 나가 갑자기 부족해진다. 가계부 앱은 기록이 귀찮아서 그만뒀다 |
-| 원하는 것 | 기록은 빠르게, 오늘 얼마까지 써도 되는지는 한눈에, 어디에 많이 썼는지는 나눠서 보기 |
-
-### 페르소나 ② 서윤 (22세, 타 대학 3학년, 자취)
-| 항목 | 내용 |
-|---|---|
-| 수입·고정지출 | 매달 10일 카페 알바 월급 + 부모님 용돈 / 교통비, 구독료 |
-| 불편함 | 월급날이 10일이라 1일 기준 앱과 맞지 않는다. 저축하고 싶지만 월말에 남는 돈이 없다 |
-| 원하는 것 | 내 월급날에 맞춘 주기, 저축할 돈을 먼저 떼어 두고 남은 돈으로 생활하기 |
-
-### 불편함과 해결 기능
-| 불편함 | 해결 기능 |
-|---|---|
-| 돈을 받은 직후 많이 쓰고 주기 끝에 부족해진다 | 오늘 써도 되는 돈, 상태 경고 (F2) |
-| 지급일이 사람마다 다르다 | 돈 받는 날 직접 설정 (F1) |
-| 저축하려 해도 남는 돈이 없다 | 저축 목표를 먼저 빼고 계산 (F1) |
-| 여행 예약처럼 큰 지출이 한 번에 나간다 | 계획 지출 (F10) |
-| 기록이 귀찮고 자꾸 깜빡한다 | 빠른 기록 (F3), 기록 리마인더 (F19) |
-| 어디에 많이 썼는지 나눠서 보고 싶다 | 카테고리 필터 (F5), 주기 리포트 (F11), 소비 습관 아바타 (F13) |
-| 다 쓰고 나서야 후회한다 | 정산 회고 퀴즈 (F12) |
+### Solution
+1. One cycle runs from the user's own **payday** to the day before the next payday.
+2. Fixed expenses, the savings goal, and planned large expenses are **set aside from the budget first**, and the remaining money is divided by the remaining days to show **today's allowance** (how much the user can spend today).
+3. Expenses are recorded **quickly with just an amount and a category**, and the money left and the status (OK / Caution / Over) change immediately.
+4. The **report and the reflection quiz** help the user look back on where and why they spent the most, and leave a pledge for the next cycle.
+5. With no login and no server, all data is stored **only in the user's own browser**.
 
 ---
 
-## 3. Project Goals (프로젝트 목표)
+## 2. Target Users
 
-| # | 목표 | 확인 방법 |
+**Primary users:** College students who receive living money on a fixed day and must manage the month on their own, especially those who want to break the pattern of spending a lot right after payday and running short at the end of the cycle.
+
+### Persona ① Hangyeol (21, 2nd-year student at KENTECH, lives in a dorm)
+| Item | Details |
+|---|---|
+| Income / fixed expenses | Every 21st: school living allowance ₩500,000 + undergraduate research pay ₩500,000 = ₩1,000,000 / subscriptions (AI, OTT) about ₩50,000 |
+| Pain points | After spending on delivery food, eating out, and leisure without much thought, only ₩100,000 is left about a week before the next payday. Booking a trip takes a large sum at once, and money suddenly runs short. Gave up on budgeting apps because recording was a hassle |
+| Wants | Quick recording, today's allowance at a glance, and a breakdown of where they spent the most |
+
+### Persona ② Seoyun (22, 3rd-year student at another university, lives alone)
+| Item | Details |
+|---|---|
+| Income / fixed expenses | Every 10th: café part-time pay + pocket money from parents / transportation, subscriptions |
+| Pain points | Payday is the 10th, so apps based on the 1st of the month do not fit. Wants to save, but nothing is left at the end of the month |
+| Wants | A cycle that matches their own payday; setting savings aside first and living on the rest |
+
+### Pain points and the features that solve them
+| Pain point | Feature |
+|---|---|
+| Spends a lot right after payday and runs short at the end of the cycle | Today's allowance and status warning (F2) |
+| Paydays differ from person to person | Setting one's own payday (F1) |
+| Wants to save, but nothing is left | Savings goal set aside before calculating (F1) |
+| Large costs such as a travel booking go out all at once | Planned expenses (F10) |
+| Recording is a hassle and easy to forget | Quick Record (F3), recording reminder (F19) |
+| Wants to see where the money went, by category | Category filter (F5), cycle report (F11), spending-habit avatar (F13) |
+| Regrets spending only after the money is gone | Reflection quiz (F12) |
+
+---
+
+## 3. Project Goals
+
+| # | Goal | How to check |
 |---|---|---|
-| G1 | 처음 쓰는 사용자가 **1분 안에** 첫 설정을 끝낸다 | 3단계 설정 마법사 (3단계는 건너뛰기 가능) |
-| G2 | 지출 1건을 **입력 2개(금액, 카테고리)로 10초 안에** 기록한다 | 홈 빠른 기록 |
-| G3 | 홈에 들어오면 **클릭 없이** 오늘 써도 되는 돈이 보인다 | 홈 맨 위 카드 |
-| G4 | 주기가 끝나면 후회한 지출을 **5분 안에** 돌아본다 | 회고 퀴즈 최대 5문항 |
-| G5 | 서버 없이도 **새로고침하거나 다시 접속해도 데이터가 유지**된다 | localStorage |
-| G6 | 375px 모바일부터 PC까지 3개 페이지 모두 **레이아웃이 깨지지 않는다** | 모바일·PC 화면 점검 |
-| G7 | **Vercel에 배포**해서 누구나 주소로 접속할 수 있다 | 배포 URL |
+| G1 | A first-time user finishes the initial setup **within 1 minute** | 3-step setup wizard (step 3 can be skipped) |
+| G2 | An expense is recorded **with 2 inputs (amount, category) within 10 seconds** | Quick Record on Home |
+| G3 | On opening Home, today's allowance is visible **without any click** | Top card on Home |
+| G4 | After a cycle ends, the user reviews regrettable spending **within 5 minutes** | Reflection quiz with at most 5 questions |
+| G5 | Data **stays after refreshing or revisiting**, without a server | localStorage |
+| G6 | All 3 pages keep their **layout intact from 375px mobile to PC** | Mobile and PC screen checks |
+| G7 | The site is **deployed on Vercel** so anyone can open it by URL | Deployment URL |
 
-**하지 않는 것 (Non-goals)**
-- 은행·카드 연동과 자동 지출 수집: 금융기관 승인과 서버가 필요하다. 대신 기록을 깜빡하지 않게 돕는 리마인더(F19)를 둔다.
-- 웹 푸시 알림: 푸시 서버가 필요하다. 대신 휴대폰 캘린더의 반복 일정 알림을 쓴다.
-- 회원가입, 로그인, 서버, 데이터베이스, 여러 기기 간 동기화
-
----
-
-## 4. Core User Scenario (핵심 사용자 시나리오)
-
-### 시나리오 A — 한결의 한 주기
-1. **12/21** 생활지원비와 연구생 급여 100만 원을 받고, 오늘얼마에서 **[3단계로 시작하기]**를 누른다.
-2. 설정 마법사에 **돈 받는 날 21일, 기본 예산 100만 원, 구독료 5만 원, 저축 목표 10만 원**을 입력한다. 학식이 무료라서 트래커 설정에서 환산 기준을 "학식 한 끼 5,000원" 대신 **"치킨 한 마리 20,000원"**으로 바꾼다.
-3. **12/27 부산 여행** 숙소와 KTX **25만 원**을 계획 지출로 등록한다. 이 돈을 미리 뺀 하루 권장액이 나온다: (1,000,000 − 50,000 − 100,000 − 250,000) ÷ 31일 = **하루 19,350원**.
-4. 결제할 때마다 홈의 **빠른 기록**에 금액과 카테고리만 입력한다. 매일 밤 9시 30분 **기록 알림**을 휴대폰 캘린더에 추가해 두고, 깜빡한 날은 다음 날 "어제 기록이 비어 있어요" 안내를 보고 채운다.
-5. 친구들과 배달을 시켜 권장액을 넘기자 **🚨 초과** 표시와 함께 "오늘 3,000원 넘었어요. 내일은 19,050원이에요" 안내를 받고, 다음 날 덜 쓴다.
-6. 숙소를 결제한 날 **[결제 완료]**를 누른다. 미리 빼 둔 돈이라 초과 경고가 뜨지 않는다.
-7. **1/21** 새 주기가 시작되자 "지난 주기 회고하기" 안내가 뜬다. 큰 지출마다 **"꼭 필요한 지출이었나요?"**에 답하고, **"아까운 지출 87,000원 = 치킨 한 마리 × 4 = 알바 8.4시간"**과 아바타 **"배달왕 🛵"**를 본 뒤, 다음 주기 다짐으로 "배달은 주 2회까지"를 남긴다.
-
-### 시나리오 B — 서윤의 첫 설정
-서윤은 돈 받는 날을 **10일**로, 고정지출로 교통비와 구독료를, **저축 목표 5만 원**을 입력한다. 10일부터 다음 달 9일까지가 한 주기가 되고, 저축할 돈을 먼저 뺀 하루 권장액이 나온다. 주기 중간에 받은 알바 추가 근무비를 **추가 수입**으로 넣자 남은 날의 권장액이 늘어난다.
-
-### 시나리오 C — 처음 둘러보는 방문자
-홈에서 **[예시 데이터로 둘러보기]**를 누르면 대학생 두 주기 분량의 기록이 채워져, 트래커·리포트·회고 퀴즈를 바로 써 볼 수 있다. 다 본 뒤 **[내 데이터로 시작하기]**로 설정을 시작한다.
+**Non-goals**
+- Bank or card integration and automatic expense collection: these need approval from financial institutions and a server. Instead, a recording reminder (F19) helps users not forget to record.
+- Web push notifications: these need a push server. Instead, alerts from a repeating event in the phone's calendar are used.
+- Sign-up, login, server, database, and sync across devices
 
 ---
 
-## 5. Feature List (기능 목록)
+## 4. Core User Scenario
 
-**우선순위:** Must-have = 서비스의 핵심, 반드시 구현 / Should-have = 서비스 가치를 크게 높임 / Nice-to-have = 시간이 남으면 구현
+### Scenario A — Hangyeol's cycle
+1. On **12/21**, Hangyeol receives ₩1,000,000 (living allowance + research pay) and taps **[3단계로 시작하기]** ("Start in 3 steps") on Oneul-eolma.
+2. In the setup wizard, Hangyeol enters **payday: the 21st, base budget ₩1,000,000, subscriptions ₩50,000, savings goal ₩100,000**. Cafeteria meals are free at the school, so in the Tracker settings Hangyeol changes the conversion unit from "학식 한 끼 5,000원" (one cafeteria meal, ₩5,000) to **"치킨 한 마리 20,000원"** (one fried chicken, ₩20,000).
+3. Hangyeol registers ₩250,000 for the lodging and KTX train of a **12/27 Busan trip** as a planned expense. The daily allowance is calculated with this money set aside: (1,000,000 − 50,000 − 100,000 − 250,000) ÷ 31 days = **₩19,350 per day**.
+4. After each payment, Hangyeol enters only the amount and category in **Quick Record** on Home. Hangyeol adds a **recording reminder** at 9:30 PM every day to the phone calendar. On a day Hangyeol forgets, the notice "어제 기록이 비어 있어요" ("Yesterday's record is empty") appears the next day, and Hangyeol fills it in.
+5. After ordering delivery with friends and going over the allowance, Hangyeol sees the **🚨 초과** (Over) status with the message "오늘 3,000원 넘었어요. 내일은 19,050원이에요" ("You went ₩3,000 over today. Tomorrow's allowance is ₩19,050"), and spends less the next day.
+6. On the day the lodging is paid, Hangyeol taps **[결제 완료]** ("Paid"). The money was set aside in advance, so no over-budget warning appears.
+7. When the new cycle starts on **1/21**, a notice on Home suggests looking back on the last cycle. Hangyeol answers **"꼭 필요한 지출이었나요?"** ("Was this spending really necessary?") for each large expense, sees **"아까운 지출 87,000원 = 치킨 한 마리 × 4 = 알바 8.4시간"** ("Regrettable spending ₩87,000 = 4 fried chickens = 8.4 hours of part-time work") and the avatar **"배달왕 🛵"** ("Delivery King"), and leaves the pledge "배달은 주 2회까지" ("Delivery at most twice a week") for the next cycle.
 
-| ID | 기능 | 설명 | 우선순위 | 페이지 |
+### Scenario B — Seoyun's first setup
+Seoyun sets payday to the **10th**, enters transportation and subscriptions as fixed expenses, and sets a **savings goal of ₩50,000**. One cycle runs from the 10th to the 9th of the next month, and the daily allowance is shown with the savings set aside first. When Seoyun adds extra pay from additional part-time shifts in the middle of the cycle as **extra income**, the allowance for the remaining days goes up.
+
+### Scenario C — A first-time visitor
+Tapping **[예시 데이터로 둘러보기]** ("Explore with sample data") on Home fills in two cycles of a college student's records, so the visitor can try the Tracker, Report, and reflection quiz right away. Afterwards, **[내 데이터로 시작하기]** ("Start with my data") starts the setup.
+
+---
+
+## 5. Feature List
+
+**Priority:** Must-have = core of the service, must be built / Should-have = greatly increases the value of the service / Nice-to-have = built if time allows
+
+| ID | Feature | Description | Priority | Page |
 |---|---|---|---|---|
-| F1 | 설정 마법사 | 돈 받는 날, 기본 예산, 고정지출·저축 목표를 3단계로 설정 (주기 중간이면 지금 남은 돈도 입력) | Must | 트래커 |
-| F2 | 오늘 써도 되는 돈 | 하루 권장액과 오늘 남은 금액, 상태(✅ 여유 / ⚠️ 주의 / 🚨 초과) 표시 | Must | 홈, 트래커 |
-| F3 | 지출 기록 | 홈은 금액·카테고리만 빠른 기록, 트래커는 메모·날짜까지 기록 | Must | 홈, 트래커 |
-| F4 | 지출 수정·삭제 | 입력 폼으로 수정, 삭제 전 확인 | Must | 트래커 |
-| F5 | 지출 목록·필터 | 주기별·날짜별 목록, 카테고리 필터와 합계 | Must | 트래커 |
-| F6 | 데이터 저장 | localStorage에 저장해 다시 접속해도 유지 | Must | 전체 |
-| F7 | 주기 자동 전환 | 돈 받는 날이 되면 같은 설정으로 새 주기 시작 | Must | 전체 |
-| F8 | 예시 데이터·초기화 | 버튼 하나로 예시 데이터 채우기, 확인 후 전체 초기화 | Must | 홈, 트래커 |
-| F9 | 추가 수입 | 주기 중간에 받은 돈을 더해 남은 날 권장액에 반영 | Should | 트래커 |
-| F10 | 계획 지출 | 큰 지출을 미리 등록해 예산에서 빼 두고, 결제하면 [결제 완료] | Should | 트래커, 홈 |
-| F11 | 주기 리포트 | 카테고리별 막대그래프, 일별 지출 추이, 지난 주기와 비교 | Should | 리포트 |
-| F12 | 정산 회고 퀴즈 | 큰 지출과 많이 쓴 날을 돌아보고 아까운 지출 합계와 다음 주기 다짐 남기기 | Should | 리포트, 홈 |
-| F12-1 | 환산 기준 설정 | 아까운 돈을 바꿔 볼 품목(기본 "학식 한 끼 5,000원")과 알바 시급 설정 | Should | 트래커 |
-| F13 | 소비 습관 아바타 | 늘어난 소비 습관과 예산 페이스를 이모지 캐릭터로 보여주는 "이번 주기의 나" | Should | 리포트 |
-| F15 | 코치 말투 | 해요체·반말·정보형 중 선택 | Should | 전체 |
-| F19 | 기록 리마인더 | 매일 기록 알림을 휴대폰 캘린더에 추가, 기록이 빈 날 안내 | Should | 홈, 트래커 |
+| F1 | Setup wizard | Set payday, base budget, and fixed expenses & savings goal in 3 steps (when starting mid-cycle, also enter the money left now) | Must | Tracker |
+| F2 | Today's allowance | Show today's allowance, the amount left for today, and the status (✅ 여유 OK / ⚠️ 주의 Caution / 🚨 초과 Over) | Must | Home, Tracker |
+| F3 | Expense recording | Quick Record on Home takes only amount and category; the Tracker also records a memo and date | Must | Home, Tracker |
+| F4 | Edit and delete expenses | Edit with the input form; confirm before deleting | Must | Tracker |
+| F5 | Expense list and filter | List by cycle and by date, with a category filter and totals | Must | Tracker |
+| F6 | Data storage | Save to localStorage so data stays across visits | Must | All |
+| F7 | Automatic cycle change | On payday, a new cycle starts with the same settings | Must | All |
+| F8 | Sample data and reset | Fill in sample data with one button; reset everything after confirmation | Must | Home, Tracker |
+| F9 | Extra income | Add money received mid-cycle and reflect it in the allowance for the remaining days | Should | Tracker |
+| F10 | Planned expenses | Register large expenses in advance to set them aside from the budget; mark **[결제 완료]** ("Paid") when paid | Should | Tracker, Home |
+| F11 | Cycle report | Bar chart by category, daily spending trend, comparison with the previous cycle | Should | Report |
+| F12 | Reflection quiz | Look back on large expenses and heavy-spending days, then record the total regrettable spending and a pledge for the next cycle | Should | Report, Home |
+| F12-1 | Conversion unit setting | Set the item used to convert regrettable spending (default "학식 한 끼 5,000원", one cafeteria meal) and the hourly wage | Should | Tracker |
+| F13 | Spending-habit avatar | "이번 주기의 나" ("Me this cycle"): an emoji character showing the spending habit that grew and the budget pace | Should | Report |
+| F15 | Coach tone | Choose polite (해요체), casual (반말), or numbers only (정보형) | Should | All |
+| F19 | Recording reminder | Add a daily recording reminder to the phone calendar; notify about days with no records | Should | Home, Tracker |
 
-**향후 계획 (Nice-to-have, 이번 범위 제외):** F14 소비 유형 테스트, F16 살까? 계산기, F17 생각하는 나 vs 실제 나, F18 데이터 백업. 핵심 흐름(설정 → 기록 → 오늘 써도 되는 돈 → 회고)에 집중하기 위해 뺐다.
+**Future work (Nice-to-have, out of scope):** F14 spending-type test, F16 "Should I buy it?" calculator, F17 "Who I think I am vs. who I really am", F18 data backup. They were left out to focus on the core flow (setup → record → today's allowance → reflection).
 
-**카테고리 (7개):** 식비 / 카페·간식 / 교통 / 쇼핑·뷰티 / 문화·여가 / 학업 / 기타
+**Categories (7):** Food (식비) / Café & snacks (카페·간식) / Transportation (교통) / Shopping & beauty (쇼핑·뷰티) / Culture & leisure (문화·여가) / Study (학업) / Other (기타)
 
-각 기능의 세부 규칙은 부록 A에 정리했다.
-
----
-
-## 6. Page Structure (페이지 구조)
-
-```
-오늘얼마
-├── 홈 (index.html)
-├── 페이스 트래커 (tracker.html)
-└── 리포트 (report.html)
-    ├── 탭 ① 주기 리포트
-    └── 탭 ② 정산 회고
-```
-
-| 페이지 | 주요 구성 | 관련 기능 |
-|---|---|---|
-| **홈** | 처음 방문: 서비스 소개, [3단계로 시작하기]·[예시 데이터로 둘러보기]<br>설정 후: 오늘 써도 되는 돈 카드, 주기 진행, 빠른 기록, 오늘 기록, 빈 날·회고 안내 | F2, F3, F8, F10, F12, F19 |
-| **페이스 트래커** | 처음: 설정 마법사<br>설정 후: 지출 기록 폼과 목록, 계획 지출·추가 수입·리마인더·계산 내역·설정 패널 | F1~F10, F12-1, F15, F19 |
-| **리포트** | 주기 선택(◀ ▶), 탭 ① 아바타·그래프·지난 주기 비교, 탭 ② 회고 퀴즈·결과·지난 회고 | F11~F13 |
-
-**내비게이션:** 모든 페이지에 같은 메뉴(홈 / 트래커 / 리포트)를 두고 현재 페이지를 강조한다.
+Detailed rules for each feature are in Appendix A.
 
 ---
 
-## 7. Technical Requirements (기술 요구사항)
+## 6. Page Structure
 
-| 구분 | 선택 | 이유 |
+```
+Oneul-eolma
+├── Home (index.html)
+├── Pace Tracker (tracker.html)
+└── Report (report.html)
+    ├── Tab ① Cycle Report
+    └── Tab ② Reflection
+```
+
+| Page | Main contents | Features |
 |---|---|---|
-| 구조 | HTML5 (페이지 3개) | 페이지별 역할이 분명하고 링크 구조가 단순하다 |
-| 스타일 | CSS3 (Flexbox, Grid, 미디어 쿼리, CSS 변수) | 모바일 우선 반응형, 색과 간격을 한곳에서 관리 |
-| 동작 | Vanilla JavaScript (ES6+) | 프레임워크 없이 동작 원리를 직접 이해하고 설명할 수 있다 |
-| 저장 | 브라우저 localStorage | 서버 없이 데이터를 유지하고, 금액 정보를 외부로 보내지 않는다 |
-| 그래프 | CSS 막대, SVG (라이브러리 없음) | 의존성 없이 단순하게 구현 |
-| 배포 | GitHub + Vercel (정적 사이트) | push하면 자동 배포 |
-| 테스트 | Node.js 기본 테스트 (`node --test`) | 계산 로직을 화면과 분리해 브라우저 없이 검증 |
+| **Home** | First visit: service introduction, [3단계로 시작하기] ("Start in 3 steps") and [예시 데이터로 둘러보기] ("Explore with sample data")<br>After setup: today's allowance card, cycle progress, Quick Record, today's records, notices for empty days and reflection | F2, F3, F8, F10, F12, F19 |
+| **Pace Tracker** | First visit: setup wizard<br>After setup: expense form and list; panels for planned expenses, extra income, reminder, calculation breakdown, and settings | F1–F10, F12-1, F15, F19 |
+| **Report** | Cycle selector (◀ ▶); Tab ① avatar, charts, comparison with the previous cycle; Tab ② reflection quiz, results, past reflections | F11–F13 |
 
-### 파일 구조
+**Navigation:** Every page has the same menu (Home 홈 / Tracker 트래커 / Report 리포트) and highlights the current page.
+
+---
+
+## 7. Technical Requirements
+
+| Area | Choice | Reason |
+|---|---|---|
+| Structure | HTML5 (3 pages) | Each page has a clear role, and the link structure stays simple |
+| Style | CSS3 (Flexbox, Grid, media queries, CSS variables) | Mobile-first responsive design; colors and spacing are managed in one place |
+| Behavior | Vanilla JavaScript (ES6+) | Without a framework, I can understand and explain how it works |
+| Storage | Browser localStorage | Keeps data without a server and never sends money information outside |
+| Charts | CSS bars, SVG (no library) | Simple implementation with no dependencies |
+| Deployment | GitHub + Vercel (static site) | Deploys automatically on push |
+| Testing | Node.js built-in test runner (`node --test`) | Calculation logic is separated from the screen and checked without a browser |
+
+### File structure
 ```
 /
 ├── index.html / tracker.html / report.html
 ├── css/style.css
 ├── js/
-│   ├── budget.js        # 주기·권장액 계산, 입력 검증
-│   ├── storage.js       # localStorage 읽기·쓰기
-│   ├── report-calc.js   # 리포트·아바타 계산
-│   ├── reflection.js    # 정산 회고 문제·결과 계산
-│   ├── reminder.js      # 캘린더 일정, 빈 날 찾기
-│   ├── messages.js      # 말투별 문장
-│   ├── common.js        # 공통 화면
-│   ├── sample.js        # 예시 데이터
-│   └── home.js / tracker.js / plan-income.js / report.js / reflect-ui.js  # 페이지별 화면
-├── tests/               # 계산 로직 테스트
-├── docs/                # PRD, 기획 기록
+│   ├── budget.js        # cycle and allowance calculation, input validation
+│   ├── storage.js       # localStorage read/write
+│   ├── report-calc.js   # report and avatar calculation
+│   ├── reflection.js    # reflection quiz questions and results
+│   ├── reminder.js      # calendar events, finding empty days
+│   ├── messages.js      # sentences for each coach tone
+│   ├── common.js        # shared screen parts
+│   ├── sample.js        # sample data
+│   └── home.js / tracker.js / plan-income.js / report.js / reflect-ui.js  # screens for each page
+├── tests/               # tests for the calculation logic
+├── docs/                # PRD, planning notes, AI report
 └── README.md
 ```
 
-### 핵심 계산
+### Core calculation
 ```
-쓸 수 있는 돈     = 기본 예산 + 추가 수입 − 고정지출 − 저축 목표 − 계획 지출
-오늘 써도 되는 돈 = (쓸 수 있는 돈 − 어제까지 쓴 돈) ÷ 남은 일수(오늘 포함)
-오늘 남은 금액    = 오늘 써도 되는 돈 − 오늘 쓴 돈
+Spendable money   = base budget + extra income − fixed expenses − savings goal − planned expenses
+Today's allowance = (spendable money − money spent up to yesterday) ÷ days left (including today)
+Left for today    = today's allowance − money spent today
 ```
-세부 계산 규칙은 부록 A, 저장 데이터 구조는 부록 B, 입력 검증은 부록 C에 정리했다.
+Detailed calculation rules are in Appendix A, the stored data in Appendix B, and input validation in Appendix C.
 
-**실행 환경:** 설치나 빌드 없이 `index.html`을 열거나 정적 서버로 실행한다. 목표 브라우저는 최신 Chrome, Edge, Safari, 모바일 브라우저.
+**Runtime environment:** Runs by opening `index.html` or with a static server, with no installation or build. Target browsers: latest Chrome, Edge, Safari, and mobile browsers.
 
 ---
 
-## 8. Design Requirements (디자인 요구사항)
+## 8. Design Requirements
 
-**시각 스타일:** 친근한 코치 분위기. 둥근 카드, 부드러운 그림자, 이모지 포인트. 금액은 크고 굵게, 설명은 작고 옅게 써서 중요한 정보가 먼저 보이게 한다. 화면 문구는 한국 대학생에게 익숙한 한국어로 쓴다.
+**Visual style:** A friendly-coach mood with rounded cards, soft shadows, and emoji accents. Amounts are large and bold and descriptions are small and light, so the important information is seen first. Screen text is written in Korean that is familiar to Korean college students.
 
-**색상**
-| 용도 | 색상 | 사용처 |
+**Colors**
+| Use | Color | Where |
 |---|---|---|
-| 메인 (코랄) | `#FF7A59` | 주요 버튼, 강조, 현재 메뉴 |
-| 배경 | `#FFF8F5` | 페이지 배경 (따뜻한 아이보리) |
-| 본문 글자 | `#2B2B2B` | 텍스트 |
-| 여유 / 주의 / 초과 | `#16A34A` / `#EAB308` / `#DC2626` | 상태 표시 전용 |
+| Main (coral) | `#FF7A59` | Main buttons, highlights, current menu |
+| Background | `#FFF8F5` | Page background (warm ivory) |
+| Body text | `#2B2B2B` | Text |
+| OK / Caution / Over | `#16A34A` / `#EAB308` / `#DC2626` | Status display only |
 
-메인 색과 상태 색을 나눠서, 코랄을 경고로 오해하지 않게 한다.
+The main color and the status colors are kept separate, so coral is not mistaken for a warning.
 
-**레이아웃:** 모바일 우선. 375px 기준 1단 카드, 768px 이상에서 2단, 콘텐츠 최대 폭 960px. 홈 맨 위에 "오늘 써도 되는 돈" 카드를 가장 크게 둔다.
+**Layout:** Mobile first. One column of cards at 375px, two columns at 768px and above, maximum content width 960px. The "today's allowance" card is the largest, at the top of Home.
 
-**내비게이션:** 모든 페이지에 같은 메뉴 3개와 현재 페이지 강조. 모바일은 화면 아래 고정 탭 바(엄지로 누르기 쉬운 위치), PC는 상단 메뉴. 리포트 안에서는 탭으로 "주기 리포트"와 "정산 회고"를 전환한다.
+**Navigation:** The same 3 menu items on every page, with the current page highlighted. On mobile, a tab bar fixed at the bottom of the screen (easy to reach with a thumb); on PC, a menu at the top. Inside the Report page, tabs switch between "주기 리포트" (Cycle Report) and "정산 회고" (Reflection).
 
-**UX 원칙**
-1. **한눈에:** 오늘 써도 되는 돈은 클릭 없이 바로 보인다.
-2. **최소 입력:** 빠른 기록은 금액과 카테고리 두 가지만 받는다.
-3. **즉각 피드백:** 기록·수정·삭제하면 바로 권장액과 상태가 바뀐다.
-4. **색만으로 전달하지 않기:** 상태는 색, 아이콘, 글자를 함께 쓴다.
-5. **비난하지 않는 코치:** 초과해도 혼내지 않고 내일의 방법을 알려준다.
-6. **실수 방지:** 입력 오류 안내, 삭제·초기화 전 확인 창.
-7. **개인정보 안심:** 데이터가 브라우저에만 저장된다는 것을 화면에 알린다.
+**UX principles**
+1. **At a glance:** Today's allowance is visible right away, without any click.
+2. **Minimal input:** Quick Record takes only two inputs, the amount and the category.
+3. **Instant feedback:** Recording, editing, or deleting updates the allowance and status immediately.
+4. **Not by color alone:** The status is shown with color, an icon, and text together.
+5. **A coach that does not blame:** Going over is never scolded; the coach shows how to manage tomorrow.
+6. **Preventing mistakes:** Input error messages, and confirmation before deleting or resetting.
+7. **Privacy reassurance:** The screen tells the user that data is stored only in their browser.
 
 ---
 
-## 9. Milestones (개발 단계)
+## 9. Milestones
 
-| 단계 | 마일스톤 | 완료 기준 |
+| Step | Milestone | Done when |
 |---|---|---|
-| 1 | **PRD 완성** | 이 문서를 확정하고 코드보다 먼저 GitHub에 커밋 |
-| 2 | **첫 프로토타입** | 3개 페이지, 공통 내비게이션, Must 기능(F1~F8) 동작 |
-| 3 | **Vercel 배포** | GitHub에 push하면 자동 배포되도록 연결. 이후 기능을 붙일 때마다 다시 배포 |
-| 4 | **최종 구현** | Should 기능 완성, 버그 수정, 배포 URL에서 모든 페이지·기능 확인 |
+| 1 | **PRD complete** | This document is finalized and committed to GitHub before any code |
+| 2 | **First prototype** | 3 pages, shared navigation, and the Must features (F1–F8) work |
+| 3 | **Vercel deployment** | Automatic deployment on every push to GitHub is set up, and the site is redeployed each time a feature is added |
+| 4 | **Final implementation** | Should features are complete, bugs are fixed, and all pages and features are checked at the deployment URL |
 
-배포를 마지막으로 미루지 않고, Must 기능을 먼저 배포한 뒤 Should 기능을 하나씩 붙인다.
+Deployment is not left until the end: the Must features are deployed first, and then the Should features are added one by one.
 
 ---
 
-## 부록 A. 세부 규칙
+## Appendix A. Detailed Rules
 
-**주기와 권장액 (F1, F2, F7)**
-- 한 주기는 돈 받는 날부터 다음 돈 받는 날 전날까지. 그 달에 없는 날짜(29~31일)는 그 달의 마지막 날로 처리한다.
-- 오늘 써도 되는 돈은 "어제까지" 쓴 돈으로 계산하므로 하루 동안 바뀌지 않고, 오늘 기록하면 "오늘 남은 금액"만 줄어든다.
-- 권장액은 10원 단위에서 내림한다.
-- 상태: 오늘 남은 금액이 권장액의 30% 초과면 여유, 30% 이하면 주의, 0원 미만이면 초과. 주기 돈을 다 써서 권장액이 0원이면 "예산 소진".
-- 쓸 수 있는 돈이 0 이하이면 고정지출이나 저축 목표를 조정하라고 안내한다.
-- 주기 중간에 시작하면 "지금 남아 있는 돈"을 받아 "기본 예산 − 남은 돈"을 이미 쓴 돈으로 본다. 설정한 날 이전 기록은 두 번 빼지 않는다.
-- 설정 마법사의 3단계(고정지출·저축)는 건너뛸 수 있고, 설정은 트래커에서 언제든 바꾸거나 마법사를 다시 할 수 있다. 돈 받는 날을 바꾸면 새 주기 기간을 확인 창으로 먼저 알린다.
-- 새 주기가 되면 같은 설정으로 시작하고, 지난 주기의 설정은 그대로 보관해 지난 리포트 숫자가 바뀌지 않게 한다.
+**Cycle and allowance (F1, F2, F7)**
+- A cycle runs from payday to the day before the next payday. A date that does not exist in a month (the 29th to 31st) is treated as the last day of that month.
+- Today's allowance is calculated from the money spent "up to yesterday", so it does not change during the day; recording today's spending only reduces the amount left for today.
+- The allowance is rounded down to the nearest ₩10.
+- Status: OK if the amount left for today is more than 30% of the allowance, Caution if it is 30% or less, and Over if it is below ₩0. If the whole cycle's money is used up and the allowance is ₩0, the status is "예산 소진" (budget used up).
+- If the spendable money is ₩0 or less, the user is asked to adjust the fixed expenses or the savings goal.
+- When the user starts in the middle of a cycle, the app asks for the money left now and treats "base budget − money left" as already spent. Records dated before the setup day are not subtracted twice.
+- Step 3 of the setup wizard (fixed expenses and savings) can be skipped, and the settings can be changed in the Tracker at any time or the wizard can be run again. When the payday is changed, a confirmation window first shows the new cycle period.
+- A new cycle starts with the same settings, and the previous cycle's settings are kept so that past report numbers do not change.
 
-**기록 (F3~F5, F8)**
-- 지난 날짜도 1년 이내면 기록할 수 있다 (깜빡한 지출). 지난 주기 지출은 지금 권장액에 영향을 주지 않는다.
-- 목록은 최신순, 날짜별로 묶고, 카테고리 필터를 고르면 그 합계를 보여준다.
-- 예시 데이터를 보는 동안에는 모든 페이지 위에 [내 데이터로 시작하기] 안내를 띄운다.
+**Recording (F3–F5, F8)**
+- Past dates can be recorded up to 1 year back (for forgotten expenses). Spending in past cycles does not affect today's allowance.
+- The list shows the newest first, grouped by date, and choosing a category filter shows its total.
+- While sample data is shown, a [내 데이터로 시작하기] ("Start with my data") banner appears at the top of every page.
 
-**추가 수입·계획 지출 (F9, F10)**
-- 추가 수입은 이번 주기에만 더하고 삭제할 수 있다. 받은 날은 이번 주기 첫날(주기 중간에 시작했다면 설정한 날)부터 오늘까지.
-- 계획 지출은 결제 전이든 후든 처음부터 예산에서 뺀다. [결제 완료]하면 "계획 지출" 표시가 붙은 지출 기록이 생기지만, 권장액과 초과 판단에서는 두 번 빼지 않는다. [되돌리기]와 삭제가 가능하고, 홈에 다가오는 계획을 보여준다.
-- 계획 지출은 결제 전에는 예정일의 주기, 결제 후에는 실제 결제한 날의 주기에서 뺀다. 다음 주기 계획을 미리 결제하면 확인 창으로 알린다.
-- 결제 기록의 금액·날짜를 고치면 계획에도 반영하고, 기록을 지우면 계획은 결제 전으로 돌아간다.
+**Extra income and planned expenses (F9, F10)**
+- Extra income is added to the current cycle only and can be deleted. The date received must be between the first day of the current cycle (or the setup day, for a mid-cycle start) and today.
+- A planned expense is set aside from the budget from the start, whether paid or not. Tapping [결제 완료] ("Paid") creates an expense record marked as a planned expense, but it is not subtracted twice in the allowance or the over-budget check. It can be undone ([되돌리기], "Undo") or deleted, and Home shows the next upcoming plan.
+- Before payment, a planned expense is subtracted in the cycle of its planned date; after payment, in the cycle of the actual payment date. Paying a next-cycle plan early shows a confirmation window.
+- Editing the amount or date of a payment record also updates the plan, and deleting the record returns the plan to unpaid.
 
-**주기 리포트 (F11)**
-- 리포트는 저장된 요약 없이 지출 기록에서 매번 다시 계산한다. ◀ ▶로 지난 주기(최대 1년)를 고를 수 있다.
-- 쓴 돈 합계와 카테고리별 합계에는 결제한 계획 지출을 포함하고, 하루 평균·일별 추이·예산 대비 사용·지난 주기 비교에서는 뺀다.
-- 진행 중인 주기는 지난 주기의 같은 일수와 비교한다 (예: 21일째면 지난 주기 첫 21일). 지난 주기 기록이 없으면 비교하지 않는다.
-- 지출 0원인 날은 처음 설정한 날부터 어제까지만 센다.
+**Cycle report (F11)**
+- The report is recalculated from the expense records every time, without stored summaries. ◀ ▶ selects past cycles (up to 1 year back).
+- Total spending and category totals include paid planned expenses; the daily average, daily trend, budget usage, and comparison with the previous cycle exclude them.
+- A cycle in progress is compared with the same number of days of the previous cycle (for example, on day 21, with the first 21 days of the previous cycle). If the previous cycle has no records, no comparison is made.
+- Days with ₩0 spending are counted only from the setup day to yesterday.
 
-**정산 회고 퀴즈 (F12, F12-1)**
-- 문제: 계획 지출을 뺀 큰 지출 3건 + 하루 합계가 하루 예산(쓸 수 있는 돈 ÷ 주기 일수)의 1.5배 이상인 날 중 많이 쓴 2일. 큰 지출로 이미 물어본 날은 빼고, 날짜 순서로 한 문제씩 보여준다 (최대 5문항).
-- 답: 필요했어요 / 애매해요 / 아까워요. 아까우면 이유(충동구매 / 약속·분위기 / 스트레스 / 귀찮아서)를 고른다.
-- 아까운 지출: 큰 지출은 금액 전체, 많이 쓴 날은 하루 예산을 넘은 만큼만 더한다.
-- 환산: 아까운 지출 ÷ 환산 기준 가격(내림) = "○○ N개", ÷ 알바 시급(소수 첫째 자리) = "알바 N시간". 알바 시급 기본값은 2026년 최저시급 10,320원.
-- 결과: 가장 후회한 카테고리와 이유, 다짐 예시(가장 후회한 이유 → 카테고리 순서, 없으면 "지금처럼 기록 꾸준히 하기"). 다짐은 직접 써도 되고 비워도 된다.
-- 새 주기 첫 7일 동안, 지난 주기에 기록이 있는데 주기 전체 회고를 하지 않았으면 홈에 안내를 띄우고, 다짐은 다음 주기 홈 카드에 보여준다.
-- 주기 중간에도 "지금까지 점검하기"를 할 수 있다. 회고 뒤 기록이 늘면 "회고 이후 N건 추가됨"을 알리고 [다시 하기]로 반영한다. 지난 회고 기록 목록을 볼 수 있다.
+**Reflection quiz (F12, F12-1)**
+- Questions: the 3 largest expenses excluding planned expenses, plus the 2 days with the highest totals among days whose total is at least 1.5 times the daily budget (spendable money ÷ days in the cycle). Days already asked about through a large expense are excluded, and questions are shown one at a time in date order (at most 5 questions).
+- Answers: 필요했어요 (Necessary) / 애매해요 (Not sure) / 아까워요 (Regrettable). For "Regrettable", the user picks a reason: 충동구매 (impulse buying) / 약속·분위기 (plans with friends, the mood) / 스트레스 (stress) / 귀찮아서 (couldn't be bothered).
+- Regrettable spending: a large expense counts in full; a heavy-spending day counts only the amount over the daily budget.
+- Conversion: regrettable spending ÷ the conversion unit's price (rounded down) = "item × N", and ÷ the hourly wage (to one decimal place) = "N hours of part-time work". The default hourly wage is the 2026 minimum wage, ₩10,320.
+- Results: the most regretted category and reason, and suggested pledges (the pledge for the most regretted reason, then the one for the category; if there is no regrettable spending, "지금처럼 기록 꾸준히 하기", "keep recording like now"). The user can write their own pledge or leave it empty.
+- During the first 7 days of a new cycle, if the previous cycle has records but no full-cycle reflection, Home shows a notice, and the pledge is shown on the Home cycle card in the next cycle.
+- A check-up ("지금까지 점검하기", "check up so far") is possible in the middle of a cycle as well. If records are added to that cycle after a reflection is saved, the app shows how many were added, and [다시 하기] ("Do it again") includes the new records. Past reflections can be viewed in a list.
 
-**소비 습관 아바타 (F13)**
-- 소품·칭호: 지난 주기보다 비중이 5%p 이상 가장 많이 늘어난 카테고리. 없으면 가장 많이 쓴 카테고리. 식비이고 메모에 "배달"이 들어간 지출이 30% 이상이면 "배달왕 🛵".
-- 표정: 예산 페이스(쓴 돈 ÷ 지금까지 썼어야 할 돈)가 80% 이하 😎, 100% 이하 🙂, 120% 이하 😅, 그 이상 🥲.
-- 계획 지출은 빼고 판단하며, 정해지는 규칙은 카드 안에서 볼 수 있다.
+**Spending-habit avatar (F13)**
+- Prop and title: the category whose share grew the most compared with the previous cycle, by at least 5 percentage points. If there is none, the category with the most spending. If it is food and expenses with "배달" (delivery) in the memo make up 30% or more of food spending, the title is "배달왕 🛵" (Delivery King).
+- Face: by budget pace (money spent ÷ money that should have been spent so far): 80% or less 😎, 100% or less 🙂, 120% or less 😅, above that 🥲.
+- Planned expenses are excluded, and the rules can be viewed inside the card.
 
-**코치 말투 (F15)**
-- 해요체(기본) / 반말 / 정보형. 권장액 안내, 초과 피드백, 회고 결과 문장에 적용한다.
+**Coach tone (F15)**
+- 해요체 (polite, default) / 반말 (casual) / 정보형 (numbers only). Applied to the allowance message, the over-budget feedback, and the reflection result sentence.
 
-**기록 리마인더 (F19)**
-- 원하는 시간(기본 21:30)에 "오늘 지출 기록하기" 매일 반복 일정을 구글 캘린더 링크 또는 .ics 파일(아이폰·갤럭시·아웃룩)로 추가한다. 알림은 캘린더가 보내므로 사이트를 닫아도 온다.
-- 어제부터 3일 전까지 중 기록이 없고 [안 썼어요]로 표시하지도 않은 날이 있으면 홈에 안내한다. 처음 설정한 날 이전과 오늘은 보지 않는다.
+**Recording reminder (F19)**
+- At a time the user chooses (default 21:30), a daily repeating event "오늘 지출 기록하기" ("Record today's spending") is added through a Google Calendar link or an .ics file (iPhone, Galaxy, Outlook). The calendar sends the alert, so it arrives even when the site is closed.
+- If any day from yesterday back to 3 days ago has no records and was not marked [안 썼어요] ("Didn't spend"), Home shows a notice. Days before the setup day and today are not checked.
 
-## 부록 B. 저장 데이터 (localStorage)
+## Appendix B. Stored Data (localStorage)
 
-| 키 | 내용 |
+| Key | Contents |
 |---|---|
-| `settings` | 돈 받는 날, 기본 예산, 고정지출, 저축 목표, 말투, 환산 기준, 알바 시급, 리마인더 시간, 처음 설정한 날 등 |
-| `cycles` | 주기별 설정 보관 (예산, 고정지출, 저축 목표, 추가 수입, 주기 중간에 시작했다면 그때 남은 돈) |
-| `expenses` | 지출 `{ id, date, amount, category, memo, planned, planId, createdAt }` |
-| `plans` | 계획 지출 `{ id, name, date, amount, category, paid, paidDate, expenseId }` |
-| `reflections` | 주기별 회고 `{ cycleStart, cycleEnd, partial, lastDay, savedAt, questions, answers, result, pledge }` |
-| `noSpendDays` | [안 썼어요]로 표시한 날짜 |
-| `isSample` | 예시 데이터를 보고 있는지 여부 |
+| `settings` | Payday, base budget, fixed expenses, savings goal, coach tone, conversion unit, hourly wage, reminder time, setup day, and so on |
+| `cycles` | Settings kept for each cycle (budget, fixed expenses, savings goal, extra income, and the money left at setup for a mid-cycle start) |
+| `expenses` | Expenses `{ id, date, amount, category, memo, planned, planId, createdAt }` |
+| `plans` | Planned expenses `{ id, name, date, amount, category, paid, paidDate, expenseId }` |
+| `reflections` | Reflection for each cycle `{ cycleStart, cycleEnd, partial, lastDay, savedAt, questions, answers, result, pledge }` |
+| `noSpendDays` | Dates marked [안 썼어요] ("Didn't spend") |
+| `isSample` | Whether sample data is being shown |
 
-## 부록 C. 입력 검증
+## Appendix C. Input Validation
 
-| 입력 | 규칙 |
+| Input | Rule |
 |---|---|
-| 금액 | 1원 이상의 정수 |
-| 날짜 | 미래 불가, 오늘로부터 1년 이내 |
-| 돈 받는 날 | 1~31 사이의 정수 |
-| 지금 남아 있는 돈 | 0원 이상, 기본 예산 이하 |
-| 메모 | 30자 이내 (선택) |
-| 계획 지출 | 이름 1~20자, 예정일은 이번 주기 첫날부터 1년 이내 |
-| 추가 수입 | 이름 20자 이내 (선택), 받은 날은 미래 불가 |
-| 리마인더 시간 | 00:00~23:59 |
-| 회고 다짐 | 40자 이내 (선택) |
-| 환산 가격·알바 시급 | 100원 이상 (무료라면 다른 품목을 고르도록 안내) |
+| Amount | Whole number of ₩1 or more |
+| Date | Not in the future; within 1 year from today |
+| Payday | Whole number from 1 to 31 |
+| Money left now | ₩0 or more, no more than the base budget |
+| Memo | Up to 30 characters (optional) |
+| Planned expense | Name 1–20 characters; planned date from the first day of the current cycle up to 1 year ahead |
+| Extra income | Name up to 20 characters (optional); date received not in the future |
+| Reminder time | 00:00–23:59 |
+| Reflection pledge | Up to 40 characters (optional) |
+| Conversion price, hourly wage | ₩100 or more (if the item is free, the user is guided to choose another item) |
 
-오류는 입력칸 아래에 문구로 보여준다.
+Errors are shown as a message below the input field.
