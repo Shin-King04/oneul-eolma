@@ -80,7 +80,7 @@ Result: the AI's reason for keeping the spending-type test (F14) was only that i
 
 ### How I found problems
 - The calculation logic is separated from the screen and checked with **77 Node.js tests** (`node --test tests/`), including the PRD scenario numbers (₩19,350 a day, ₩19,050 the next day after going ₩3,000 over). Tests also check that the report gives the same numbers as the Home calculation engine.
-- I checked every page at mobile (375px) and PC widths in the built-in browser.
+- I checked every page at mobile (375px) and PC widths in the built-in browser, and then on a real Samsung Galaxy phone (Samsung Internet).
 - On the deployed site and with `index.html` opened directly, I went through the whole first-visit flow in a Chrome profile with no saved data (like an incognito window), with no console errors.
 - I recorded **25 problems** with their causes and fixes in the planning notes (`docs/기획-결정-기록.md`, Korean). Representative ones:
 
@@ -102,7 +102,7 @@ Result: the AI's reason for keeping the spending-type test (F14) was only that i
 - **Delivery detection depends on the memo:** the "Delivery King" avatar counts expenses with "배달" (delivery) in the memo. Quick Record on Home has no memo, so delivery recorded only that way is not counted.
 - **Fixed thresholds:** the reflection quiz threshold (1.5 times the daily budget) and the avatar thresholds (5 percentage points, 30%) cannot be changed by the user.
 - **Changing the payday:** cycle dates change, so reflections saved before the change may not line up with the new cycles.
-- **Testing range:** the screens were checked in Chromium-based browsers (Chrome and the built-in browser) at mobile and PC widths. Safari and a real iPhone were not tested.
+- **Testing range:** the screens were checked in Chromium-based browsers (Chrome and the built-in browser) at mobile and PC widths, and on a real Samsung Galaxy phone (Samsung Internet). Safari and an iPhone were not tested.
 
 ## 6. Final Deployment URL
 
